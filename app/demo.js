@@ -1,0 +1,115 @@
+// Datos inventados (los de la primera versión, hecha en Lovable). No hay ninguna agencia, comercio, precio ni teléfono real.
+const A = [
+  ['Automotores del Centro', 'Usados seleccionados con service al día y transferencia en el acto.', 'Bv. Colón 412', 'Lun a vie 8:30–12:30 y 16–20 · Sáb 9–13', '3537555011', 1998],
+  ['Ruta 9 Motors', 'Pickups y utilitarios para el campo y el trabajo. Tomamos tu usado.', 'Ruta Nacional 9 km 502', 'Lun a vie 8–18 · Sáb 8–13', '3537555012', 2009],
+  ['Garage España', 'Autos chicos y medianos, ideales para primer auto. Atención familiar.', 'Av. España 1180', 'Lun a vie 9–12:30 y 16:30–20 · Sáb 9–12:30', '3537555013', 2015],
+  ['Costanera Autos', 'SUV y sedanes de gama media con garantía mecánica por 3 meses.', 'Av. Costanera Ctalamochita 255', 'Lun a vie 9–13 y 16–20', '3537555014', 2012],
+  ['Doble Vía Autos', 'Autos chicos y familiares. Consignación y permutas sin vueltas.', 'Bv. Ascasubi 780', 'Lun a vie 9–12:30 y 16–20 · Sáb 9–13', '3537555015', 2017],
+  ['El Molino Usados', 'Pickups y SUV de la zona, con historial de service a la vista.', 'Av. San Martín 1340', 'Lun a vie 8:30–12:30 y 16–20', '3537555016', 2005],
+  ['Norte Automóviles', 'Sedanes y autos de gama media, revisados antes de publicarse.', 'Constitución 215', 'Lun a vie 9–13 y 16:30–20 · Sáb 9–12:30', '3537555017', 2020],
+];
+const V = [
+  [1, 'pickup', 'Toyota', 'Hilux', 'SRV 4x4 AT', 2021, 46500000, 78000, 'Diésel', 'Automática', 'Blanco', 'Único dueño, services oficiales, cubiertas nuevas y lona marinera.', 'pickup-blanca'],
+  [2, 'sedan', 'Fiat', 'Cronos', 'Drive 1.3 Pack Conectividad', 2022, 19800000, 41000, 'Nafta', 'Manual', 'Rojo', 'Muy cuidado, con pantalla multimedia, sensores de estacionamiento y dos llaves.', 'sedan-rojo'],
+  [1, 'pickup', 'Volkswagen', 'Amarok', 'Highline 2.0 TDI 4x2', 2020, 38200000, 105000, 'Diésel', 'Automática', 'Gris grafito', 'Tapizado de cuero, enganche homologado y cobertor de caja.', 'pickup-gris'],
+  [0, 'hatchback', 'Peugeot', '208', 'Allure 1.6', 2023, 24600000, 23000, 'Nafta', 'Manual', 'Blanco', 'Como nuevo, con garantía de fábrica vigente y tablero digital.', 'hatch-blanco'],
+  [3, 'suv', 'Renault', 'Duster', 'Iconic 1.3 Turbo CVT', 2022, 29900000, 54000, 'Nafta', 'Automática', 'Cobre', 'Cámara multivisión, control de crucero y barras de techo.', 'suv-cobre'],
+  [2, 'hatchback', 'Chevrolet', 'Onix', 'LT 1.4', 2019, 14900000, 92000, 'Nafta', 'Manual', 'Gris plata', 'Económico y rendidor. Distribución hecha a los 80.000 km.', 'hatch-gris'],
+  [3, 'sedan', 'Toyota', 'Corolla', 'XEI 1.8 CVT', 2018, 22400000, 118000, 'Nafta', 'Automática', 'Azul oscuro', 'Segundo dueño, service completo reciente y batería nueva.', 'sedan-azul'],
+  [0, 'utilitario', 'Renault', 'Kangoo', 'Furgón Confort 1.6', 2015, 9800000, 186000, 'Nafta / GNC', 'Manual', 'Blanco', 'Listo para trabajar. Equipo de GNC con oblea al día.', 'utilitario-blanco'],
+  [4, 'hatchback', 'Volkswagen', 'Polo', 'Trendline 1.6 MSI', 2020, 18900000, 67000, 'Nafta', 'Manual', 'Gris plata', 'Único dueño, services al día y cubiertas con poco uso.', 'hatch-gris'],
+  [4, 'sedan', 'Chevrolet', 'Prisma', 'LTZ 1.4', 2018, 14200000, 98000, 'Nafta', 'Manual', 'Rojo', 'Full, con pantalla y llantas de aleación.', 'sedan-rojo'],
+  [5, 'pickup', 'Nissan', 'Frontier', 'XE 2.3 4x2', 2019, 33500000, 112000, 'Diésel', 'Manual', 'Gris grafito', 'De uso particular, nunca trabajó en el campo.', 'pickup-gris'],
+  [5, 'suv', 'Jeep', 'Renegade', 'Sport 1.8', 2019, 24800000, 83000, 'Nafta', 'Automática', 'Cobre', 'Muy buen estado general, dos llaves y manuales.', 'suv-cobre'],
+  [6, 'sedan', 'Volkswagen', 'Virtus', 'Comfortline 1.6', 2021, 23700000, 52000, 'Nafta', 'Automática', 'Azul oscuro', 'Baúl grande, ideal familia. Service recién hecho.', 'sedan-azul'],
+  [6, 'hatchback', 'Fiat', 'Argo', 'Drive 1.3', 2022, 18300000, 39000, 'Nafta', 'Manual', 'Blanco', 'Económico, con pantalla y cámara de retroceso.', 'hatch-blanco'],
+  [0, 'sedan',  'Peugeot',  '408',  'Allure 1.6', 2017,15900000,109000, 'Nafta',  'Manual',  'Azul oscuro',  'Muy cómodo para ruta, con climatizador y tapizado sano.',  'sedan-azul'],
+  [0, 'suv',  'Chevrolet',  'Tracker',  'LTZ 1.8', 2018,21500000,96000, 'Nafta',  'Automática',  'Cobre',  'Techo solar, llantas nuevas y service al día.',  'suv-cobre'],
+  [0, 'hatchback',  'Ford',  'Fiesta',  'SE 1.6', 2016,12400000,121000, 'Nafta',  'Manual',  'Gris plata',  'Económico y sin detalles de chapa.',  'hatch-gris'],
+  [1, 'pickup',  'Toyota',  'Hilux',  'DX 2.4 4x2', 2017,31900000,148000, 'Diésel',  'Manual',  'Blanco',  'De trabajo, con mantenimiento anotado y cúpula.',  'pickup-blanca'],
+  [1, 'utilitario',  'Peugeot',  'Partner',  'Confort 1.6 HDi', 2019,16800000,102000, 'Diésel',  'Manual',  'Blanco',  'Furgón con dos puertas laterales, listo para reparto.',  'utilitario-blanco'],
+  [1, 'suv',  'Toyota',  'SW4',  'SRX 2.8 AT', 2018,49800000,128000, 'Diésel',  'Automática',  'Cobre',  'Siete asientos y cubiertas a estrenar.',  'suv-cobre'],
+  [2, 'hatchback',  'Toyota',  'Etios',  'XLS 1.5', 2020,16900000,58000, 'Nafta',  'Manual',  'Blanco',  'Ideal primer auto. Gasta poco y no da trabajo.',  'hatch-blanco'],
+  [2, 'sedan',  'Renault',  'Logan',  'Zen 1.6', 2019,13900000,87000, 'Nafta',  'Manual',  'Azul oscuro',  'Amplio, con aire y dirección. Papeles al día.',  'sedan-azul'],
+  [2, 'utilitario',  'Fiat',  'Fiorino',  '1.4 Endurance', 2021,15700000,64000, 'Nafta',  'Manual',  'Blanco',  'Usada para reparto en el centro, con separador de carga.',  'utilitario-blanco'],
+  [3, 'suv',  'Peugeot',  '2008',  'Allure 1.6', 2018,19400000,91000, 'Nafta',  'Manual',  'Cobre',  'Techo panorámico y tres meses de garantía mecánica.',  'suv-cobre'],
+  [3, 'sedan',  'Honda',  'City',  'EXL 1.5 CVT', 2016,17200000,112000, 'Nafta',  'Automática',  'Rojo',  'Tapizado de cuero y caja revisada.',  'sedan-rojo'],
+  [3, 'hatchback',  'Volkswagen',  'Fox',  'Highline 1.6', 2017,12900000,99000, 'Nafta',  'Manual',  'Blanco',  'Con pantalla, sensores y llantas originales.',  'hatch-blanco'],
+  [4, 'hatchback',  'Renault',  'Sandero',  'Intens 1.6', 2021,17600000,48000, 'Nafta',  'Manual',  'Blanco',  'Pocos kilómetros, siempre en cochera.',  'hatch-blanco'],
+  [4, 'sedan',  'Nissan',  'Versa',  'Advance 1.6', 2019,18700000,76000, 'Nafta',  'Manual',  'Azul oscuro',  'Baúl enorme y service recién hecho.',  'sedan-azul'],
+  [4, 'utilitario',  'Citroën',  'Berlingo',  'Furgón 1.6 HDi', 2017,14600000,133000, 'Diésel',  'Manual',  'Blanco',  'Motor diésel, muy rendidora.',  'utilitario-blanco'],
+  [5, 'pickup',  'Chevrolet',  'S10',  'LT 2.8 4x2', 2018,34900000,126000, 'Diésel',  'Manual',  'Blanco',  'Con lona, estribos y enganche.',  'pickup-blanca'],
+  [5, 'suv',  'Hyundai',  'Tucson',  '2.0 GL', 2016,23900000,137000, 'Nafta',  'Automática',  'Gris plata',  'Familiar, con historial completo.',  'suv-cobre'],
+  [5, 'utilitario',  'Volkswagen',  'Saveiro',  'Trendline 1.6', 2020,20300000,71000, 'Nafta',  'Manual',  'Blanco',  'Cabina simple, ideal para el trabajo liviano.',  'utilitario-blanco'],
+  [6, 'sedan',  'Honda',  'Civic',  'EXL 2.0 CVT', 2017,25400000,104000, 'Nafta',  'Automática',  'Rojo',  'Impecable por dentro, cámara y climatizador doble.',  'sedan-rojo'],
+  [6, 'suv',  'Nissan',  'Kicks',  'Advance 1.6 CVT', 2019,24900000,79000, 'Nafta',  'Automática',  'Cobre',  'Alta, cómoda y de bajo consumo.',  'suv-cobre'],
+  [6, 'hatchback',  'Chevrolet',  'Onix',  'Joy 1.4', 2018,12700000,93000, 'Nafta',  'Manual',  'Gris plata',  'Un clásico que se vende solo. Con aire.',  'hatch-gris'],
+  [0, 'hatchback', 'Peugeot', '208', 'Active 1.6', 2026, 34900000, 0, 'Nafta', 'Manual', 'Blanco', 'A estrenar, con garantía de fábrica.', 'hatch-blanco'],
+  [0, 'suv', 'Peugeot', '2008', 'Active T200', 2026, 46800000, 0, 'Nafta', 'Automática', 'Cobre', 'A estrenar, con garantía de fábrica.', 'suv-cobre'],
+  [0, 'sedan', 'Fiat', 'Cronos', 'Drive 1.3', 2026, 33500000, 0, 'Nafta', 'Manual', 'Azul oscuro', 'A estrenar, con garantía de fábrica.', 'sedan-azul'],
+  [1, 'pickup', 'Toyota', 'Hilux', 'DX 2.4 4x2', 2026, 61500000, 0, 'Diésel', 'Manual', 'Blanco', 'A estrenar, con garantía de fábrica.', 'pickup-blanca'],
+  [1, 'utilitario', 'Renault', 'Kangoo', 'Express Confort', 2026, 38200000, 0, 'Nafta', 'Manual', 'Blanco', 'A estrenar, con garantía de fábrica.', 'utilitario-blanco'],
+  [2, 'hatchback', 'Fiat', 'Argo', 'Drive 1.3', 2026, 32900000, 0, 'Nafta', 'Manual', 'Blanco', 'A estrenar, con garantía de fábrica.', 'hatch-blanco'],
+  [2, 'utilitario', 'Fiat', 'Fiorino', 'Endurance 1.4', 2026, 29800000, 0, 'Nafta', 'Manual', 'Blanco', 'A estrenar, con garantía de fábrica.', 'utilitario-blanco'],
+  [3, 'suv', 'Volkswagen', 'T-Cross', 'Trendline 1.6', 2026, 45900000, 0, 'Nafta', 'Manual', 'Cobre', 'A estrenar, con garantía de fábrica.', 'suv-cobre'],
+  [3, 'sedan', 'Volkswagen', 'Virtus', 'Trendline 1.6', 2026, 37400000, 0, 'Nafta', 'Manual', 'Rojo', 'A estrenar, con garantía de fábrica.', 'sedan-rojo'],
+  [4, 'hatchback', 'Volkswagen', 'Polo', 'Track 1.6', 2026, 33800000, 0, 'Nafta', 'Manual', 'Gris plata', 'A estrenar, con garantía de fábrica.', 'hatch-gris'],
+  [4, 'sedan', 'Chevrolet', 'Onix Plus', 'LT 1.0', 2026, 36600000, 0, 'Nafta', 'Manual', 'Azul oscuro', 'A estrenar, con garantía de fábrica.', 'sedan-azul'],
+  [5, 'pickup', 'Nissan', 'Frontier', 'S 2.3 4x2', 2026, 58900000, 0, 'Diésel', 'Manual', 'Gris grafito', 'A estrenar, con garantía de fábrica.', 'pickup-gris'],
+  [5, 'suv', 'Jeep', 'Renegade', 'Sport 1.3T', 2026, 49700000, 0, 'Nafta', 'Automática', 'Cobre', 'A estrenar, con garantía de fábrica.', 'suv-cobre'],
+  [6, 'sedan', 'Toyota', 'Corolla', 'XLI 2.0', 2026, 52300000, 0, 'Nafta', 'Automática', 'Azul oscuro', 'A estrenar, con garantía de fábrica.', 'sedan-azul'],
+  [6, 'suv', 'Nissan', 'Kicks', 'Sense 1.6', 2026, 44200000, 0, 'Nafta', 'Manual', 'Cobre', 'A estrenar, con garantía de fábrica.', 'suv-cobre'],
+];
+const C = [
+  ['seguros', 'Ctalamochita Seguros', 'Productor asesor. Cotiza en varias compañías y te entrega la póliza en el día.', 'Córdoba 587', 'Lun a vie 8:30–12:30 y 16:30–19:30', 'Terceros completo,Todo riesgo,Granizo'],
+  ['mecanica', 'Taller Los Hermanos', 'Mecánica general, tren delantero y frenos. Presupuesto sin cargo.', 'Rivadavia 942', 'Lun a vie 8–12 y 14:30–19', 'Frenos,Tren delantero,Embrague'],
+  ['service', 'Lubricentro El Puente', 'Cambio de aceite y filtros en 40 minutos, con turno. Todas las marcas.', 'Av. España 640', 'Lun a vie 8–19 · Sáb 8–13', 'Aceite y filtros,Con turno'],
+  ['repuestos', 'Repuestos La Terminal', 'Repuestos originales y alternativos. Si no está en stock, llega en 24 horas.', 'Bv. Colón 1024', 'Lun a vie 8–12:30 y 15:30–19:30', 'Originales,Alternativos,Baterías'],
+  ['gomeria', 'Gomería El Cruce', 'Cubiertas nuevas, alineación y balanceo computarizado. Auxilio en ruta.', 'Intendente Leonelli 455', 'Lun a sáb 7:30–20', 'Cubiertas nuevas,Alineación,Balanceo,Auxilio'],
+  ['gestoria', 'Gestoría del Automotor', 'Transferencias, informes de dominio, patentes y cédulas, sin que hagas fila.', 'Belgrano 162', 'Lun a vie 8–13', 'Transferencias,Informe de dominio'],
+  ['seguros', 'Broker San Martín', 'Seguros para autos, pickups y flotas de trabajo, con gestión de siniestros.', 'San Martín 231', 'Lun a vie 9–13 y 17–20', 'Flotas,Siniestros'],
+  ['mecanica', 'Inyección Bell Ville', 'Diagnóstico por escáner, inyección electrónica y electricidad del automotor.', 'Bv. Figueroa Alcorta 76', 'Lun a vie 8–12:30 y 15–19', 'Escáner,Inyección,Electricidad'],
+  ['service', 'Service Integral Sur', 'Service programado, distribución y revisión pre-ITV con informe escrito.', 'Pío Angulo 318', 'Lun a vie 8–12 y 15–19', 'Distribución,Pre-ITV'],
+  ['gomeria', 'Neumáticos Ruta 9', 'Cubiertas para auto, pickup y camión. Las colocamos en el momento.', 'Ruta Nacional 9 km 500', 'Lun a vie 8–19 · Sáb 8–13', 'Cubiertas nuevas,Pickups y camiones,Auxilio en ruta'],
+  ['gomeria', 'Gomería La Rotonda', 'Pinchaduras en el día y auxilio en la ciudad, también los domingos.', 'Av. Costanera 88', 'Lun a sáb 8–21 · Dom 9–13', 'Pinchaduras,Auxilio,Usadas'],
+  ['gomeria', 'Centro de Alineación Sur', 'Alineación 3D, balanceo y tren delantero. Te mostramos las medidas antes y después.', 'Pío Angulo 740', 'Lun a vie 8–12:30 y 15–19:30', 'Alineación 3D,Balanceo,Cubiertas nuevas'],
+  ['grua', 'Grúas La Rueda', 'Grúa con plataforma para autos, SUV y pickups. Salimos de día y de noche.', 'Ruta Nacional 9 km 503', 'Todos los días, 24 horas', 'Plataforma,Rescate en ruta,Pickups y SUV'],
+  ['grua', 'Auxilio Ctalamochita', 'Remolque en la ciudad y la zona. También batería y nafta.', 'Bv. Ascasubi 610', 'Todos los días, 24 horas', 'Remolque,Batería,Nafta'],
+  ['grua', 'Traslados del Este', 'Traslados programados de autos, motos y maquinaria a cualquier punto del país.', 'Entre Ríos 1190', 'Lun a vie 8–18 · Sáb 8–13', 'Traslados largos,Motos,Maquinaria'],
+  ['lavadero', 'Lavadero Costa Azul', 'Lavado a mano, con turno y sin fila. Mientras esperás, hay café y wifi.', 'Av. Costanera 310', 'Lun a sáb 8–19:30', 'Lavado a mano,Sala de espera,Con turno', { basico: [16000, 21000, 30], completo: [26000, 34000, 60], motor: [22000, 28000, 60] }],
+  ['lavadero', 'Lavadero La Esponja', 'Lavado rápido y completo. Los domingos a la mañana también.', 'Bv. Colón 1380', 'Lun a sáb 8–20 · Dom 9–13', 'Lavado rápido,Pickups y utilitarios,Domingos', { basico: [14000, 19000, 25], completo: [24500, 33000, 50], motor: [25000, 32000, 60], tapizado: [85000, 105000, 240] }],
+  ['detail', 'Estudio Brillo', 'Car Detail: pulido, acrílico y cerámico. Te lo buscamos y te lo llevamos.', 'Rivadavia 455', 'Lun a vie 9–13 y 15–19', 'Lo pasan a buscar,Fotos del antes y después,Garantía escrita', { completo: [38000, 48000, 120], tapizado: [95000, 118000, 300], pulido: [160000, 205000, 480], acrilico: [190000, 240000, 480], ceramico: [420000, 520000, 960], opticas: [45000, 45000, 60] }],
+  ['detail', 'Taller del Detalle', 'Detailing completo, interior y exterior, un auto por vez.', 'Pío Angulo 95', 'Lun a vie 8:30–18 · Sáb 9–13', 'Un auto por vez,Interior a fondo,Ópticas', { tapizado: [88000, 112000, 240], pulido: [148000, 190000, 480], acrilico: [205000, 255000, 480], ceramico: [390000, 495000, 1440], opticas: [38000, 38000, 90], motor: [30000, 38000, 90] }],
+  ['repuestos', 'Autopartes Ascasubi', 'Repuestos para autos nacionales, con entrega en los talleres de la ciudad.', 'Bv. Ascasubi 233', 'Lun a vie 8–12:30 y 15–19:30 · Sáb 8:30–13', 'Entrega a talleres,Alternativos,Frenos'],
+  ['repuestos', 'Repuestos El Gaucho', 'Especialistas en pickups y utilitarios. También baterías y lubricantes.', 'Ruta Nacional 9 km 501', 'Lun a vie 8–19 · Sáb 8–13', 'Pickups,Utilitarios,Baterías'],
+  ['repuestos', 'Casa Ferreyra Repuestos', 'Originales con garantía, ópticas y chapa. Te asesoramos con el número de pieza.', 'San Martín 512', 'Lun a vie 8:30–12:30 y 16–20', 'Originales,Ópticas y chapa,Garantía'],
+];
+// Precio anterior de los que bajaron, preguntas ya contestadas y detalles marcados sobre la foto. Todo inventado.
+const BAJARON = { 2: 40500000, 5: 15900000, 8: 19900000, 11: 26500000, 16: 13200000, 24: 18400000, 30: 25500000 };
+const PREGUNTAS = {
+  0: [['¿Se le puede poner enganche?', 'Sí, viene preparada para enganche homologado.', 30], ['¿La lona queda?', 'Queda, está incluida en el precio.', 75]],
+  1: [['¿Tiene las dos llaves?', 'Sí, las dos y los manuales.', 20]], 3: [['¿Toman un usado más viejo?', 'Sí, lo vemos en el salón y te decimos en el momento.', 12], ['¿La garantía se transfiere?', 'Sí, sigue con el auto hasta que vence.', 50]],
+  4: [['¿Con carnet nuevo la puedo probar?', 'Sí, un vendedor va con vos.', 26]], 6: [['¿Service en concesionario?', 'Hasta los 80.000 km oficial; después, taller de confianza con facturas.', 90]],
+};
+const RUEDA = { 'hatch-blanco': [46, 74], 'hatch-gris': [39, 71], 'pickup-blanca': [44, 71], 'pickup-gris': [42, 70], 'sedan-azul': [41, 69], 'sedan-rojo': [45, 69], 'suv-cobre': [37, 69], 'utilitario-blanco': [46, 71] };
+const PUNTOS = {
+  0: [[12, 33, 'Lona marinera', 'Nueva, sin roturas.', 1], ['r', 0, 'Cubiertas', 'Las cuatro nuevas.', 1], [70, 60, 'Paragolpes', 'Una rayita de estacionar. No se ve de lejos.', 0]],
+  1: [['r', 0, 'Llantas', 'Una tiene una marca de cordón.', 0], [88, 62, 'Sensores', 'De estacionamiento, funcionando.', 1]],
+  2: [[11, 27, 'Cobertor de caja', 'Original, con llave.', 1], ['r', 0, 'Cubiertas', 'Media vida.', 0]],
+  3: [[60, 54, 'Ópticas', 'Transparentes, sin amarillear.', 1], ['r', 0, 'Cubiertas', 'Las de fábrica, con 23.000 km.', 1]],
+  4: [[37, 21, 'Barras de techo', 'Originales.', 1], [51, 53, 'Ópticas', 'Impecables.', 1], [68, 76, 'Paragolpes', 'Retocado y pintado en 2025.', 0]],
+  6: [['r', 0, 'Cubiertas', 'Cambiadas en agosto.', 1], [30, 48, 'Puerta', 'Un saque chico de pintura en el borde.', 0]],
+  7: [[28, 45, 'Lateral', 'Marcas de carga por dentro. Por fuera, sano.', 0], ['r', 0, 'Cubiertas', 'Delanteras nuevas.', 1]],
+};
+const hace = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+export function datosDemo(slug, conFotos) {
+  const agencias = A.map(([nombre, descripcion, direccion, horario, whatsapp, desde], i) => ({ id: 'a' + i, slug: slug(nombre), nombre, ciudad: 'Bell Ville', descripcion, direccion, horario, whatsapp, desde, activa: true, creada: hace(900 + i) }));
+  const vehiculos = V.map(([a, rubro, marca, modelo, version, anio, precio, km, combustible, caja, color, comentario, foto], i) => ({ id: 'v' + i, agencia: 'a' + a, rubro, marca, modelo, version, anio, precio, km, combustible, caja, color, comentario, fotos: conFotos ? [`img/${foto}.jpg`] : [], antes: BAJARON[i] || 0, bajo: BAJARON[i] ? hace(3 + i * 8) : null, visitas: 24 + (i * 37) % 190 + Math.round(i * 3.1), guardas: 1 + (i * 5) % 14, preguntas: (PREGUNTAS[i] || []).map(([q, r, h]) => ({ q, r, t: hace(h) })), puntos: (PUNTOS[i] || []).map(([x, y, t, d, ok]) => { const [px, py] = x === 'r' ? RUEDA[foto] : [x, y]; return { x: px, y: py, t, d, ok: !!ok }; }), estado: 'disponible', pausado: false, publicado: hace(5 + i * 20) }));
+  const comercios = C.map(([categoria, nombre, descripcion, direccion, horario, etiquetas, precios], i) => ({ ...(precios ? { precios } : {}), id: 'k' + i, categoria, nombre, descripcion, direccion, horario, whatsapp: '35375550' + (21 + i), etiquetas: etiquetas.split(','), activo: true }));
+  const c = (i, h, v, nombre, whatsapp, financiacion, atendida) => ({ id: 'c' + i, momento: hace(h), agencia: vehiculos[v].agencia, vehiculo: vehiculos[v].id, detalle: `${vehiculos[v].marca} ${vehiculos[v].modelo} ${vehiculos[v].anio}`, nombre, whatsapp, financiacion, usado: i ? '' : 'VW Gol Trend 2014, 120.000 km', mensaje: i === 1 ? '¿Se puede ver el sábado a la mañana?' : '', atendida, derivada: null });
+  return { agencias, vehiculos, comercios,
+    consultas: [c(0, 2, 0, 'Marcela Ejemplo', '3537555101', true, false), c(1, 7, 2, 'Jorge Ejemplo', '3537555102', false, false), c(2, 27, 3, 'Lucía Ejemplo', '3537555103', true, true)],
+    financiacion: { habilitada: true, condiciones: { pct_financiable: 45, anio_minimo: 2017, plazos: [6, 12, 18, 24], monto_minimo: 1000000, monto_maximo: 0, redondeo: 50000, tasa_mensual: 7,
+      tasas: [{ desde: 2021, tasa: 5 }, { desde: 2018, tasa: 6 }, { desde: 2017, tasa: 7 }], rubros: ['hatchback', 'sedan', 'suv', 'pickup', 'utilitario'],
+      gastos: { sellado: 1.2, arancel: 0.1, arancelMin: 13000, contratos: 20000, envio: 0, gestoria: 0, redondeo: null, seguro: 0.1, administrativos: 50, cuotaSocial: 200, igr: 3 } } } };
+}

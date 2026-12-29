@@ -1,0 +1,125 @@
+// POTE: la portada, el menú y el tránsito entre pantallas. Cada rubro vive en su archivo.
+import { $, $$, rutas, ruta, acciones, formularios, cambios, nav, calma, hoja, conPuntos, falta, av, logoGrande, foto, uso, cora, fila, filas, redondo, esc, pesos, grilla, precioDe, icono, E, D, agDe, negocio, nombreMio } from './base.js';
+import './finanzas.js';
+import './autos.js';
+import './servicios.js';
+import { urgentes, loQueViene } from './miauto.js';
+import { sinVer } from './pedidos.js';
+import './trabajo.js';
+import { misPedidos, terminado, pedidosDe, TIPOS, estadoDe } from './datos.js';
+import { financia } from './financiacion.js';
+import { rodar, quieto } from './movimiento.js';
+import './busco.js';
+import { pasosCompra } from './elegir.js';
+import { soltarVencidos, auto } from './datos.js';
+import { his, armar, abrir, apagar, estadoH } from './historia.js';
+
+document.documentElement.classList.toggle('viva', !quieto.matches);
+const pag = $('#pagina'), alto = {}; // alto: dónde había quedado cada pantalla
+let actual = null, fondo = null, tocada = null, bloque = null, dentro = false, vuelve = false, toco = false, base = '';
+
+// ── Portada ─────────────────────────────────────────────────────────────────
+/** Los cortes en diagonal: el logo de cada agencia, enorme, recortado por las líneas, con su nombre al pie. En el teléfono van de a cuatro por fila; en la computadora, hasta ocho. */
+const pc = matchMedia('(min-width:760px)');
+function tajos() {
+  const l = D.agencias.filter((a) => a.autos.length), filas = Math.ceil(l.length / (pc.matches ? 8 : 4)), porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
+  return `<div class="cortes${filas > 1 ? ' varias' : l.length > 5 ? ' finos' : ''}">${Array.from({ length: filas }, (_, f) => `<div class="tajos">${l.slice(f * porFila, (f + 1) * porFila).map(corte).join('')}</div>`).join('')}</div>`;
+}
+pc.addEventListener('change', () => { if (fondo === '') nav.repintar(); });
+/** Primero lo de comprar; después, lo del auto que ya se tiene. */
+const COMPRA = [['financiacion', 'Financiarlo', 'cuotas', 'menta'], ['usado', 'Vender el tuyo', 'usado', 'lila']];
+const TENES = [['servicio-seguros', 'Asegurarlo', 'seguros', 'lila'], ['servicio-arreglo', 'Arreglarlo', 'mecanica', 'pino'], ['servicio-repuestos', 'Casas de repuestos', 'repuestos', 'coral'], ['servicio-gomerias', 'Servicio de grúa y gomerías', 'camion', 'ama'], ['servicio-lavado', 'Lavaderos y Car Detail', 'gota', 'agua'], ['servicio-gestoria', 'Los papeles', 'gestoria', 'noche']];
+const puertas = (l, c = '') => `<div class="puertas${c}">${l.map(([h, t, i, k]) => `<a class="puerta ${k}" href="#${h}">${icono(i)}<b>${t}</b></a>`).join('')}</div>`;
+/** Lo que la persona dejó empezado o está por vencer: solo si hay algo. */
+function loTuyo() {
+  const l = [], p = misPedidos().find((x) => !terminado(x)), a = E.autos.map((x) => ({ x, u: loQueViene(x)[0] })).filter((x) => x.u && x.u.n <= 30).sort((x, y) => x.u.n - y.u.n)[0];
+  const c = E.compra && auto(E.compra), pc = c && pasosCompra(c.id), bj = E.favs.map(auto).find((v) => v && E.favPrecio[v.id] > v.precio && v.precio);
+  if (c && pc.sig) l.push(fila('compra', `<span class="av pino anillo" style="--p:${Math.round(pc.n / pc.l.length * 100)}%"><b>${pc.n}/${pc.l.length}</b></span>`, `Tu compra: ${esc(c.marca)} ${esc(c.modelo)}`, `Sigue: ${pc.sig.t.toLowerCase()}`));
+  if (bj) l.push(fila(`auto-${bj.id}`, redondo('bajo', 'menta'), `Bajó el ${esc(bj.modelo)} que guardaste`, `${pesos(E.favPrecio[bj.id] - bj.precio)} menos`));
+  if (p) l.push(fila(`pedido-${p.id}`, redondo(TIPOS[p.tipo].i, TIPOS[p.tipo].tono), esc(p.titulo), estadoDe(p), p.sinVer.includes('yo') ? '<i class="nuevo">Nuevo</i>' : undefined));
+  if (a) l.push(fila(`mi-auto-${a.x.id}`, redondo(a.u.ic, a.u.tono), `${esc(a.u.t)} de tu ${esc(a.x.modelo)}`, a.u.txt));
+  return l.length ? `<section class="tuyo"><h2 class="tit">Lo tuyo</h2>${filas(l)}</section>` : '';
+}
+const tarjeta = (v) => { const a = agDe(v); return `<article class="auto"><a class="quien" href="#agencia-${a.slug}">${av(a)}<span><b>${esc(a.nombre)}</b><small>${esc(a.direccion)}</small></span></a>
+    <a class="foto" data-foto="${v.id}" href="#auto-${v.id}">${foto(v)}${v.estado === 'reservado' ? '<i class="cinta">Reservado</i>' : ''}</a>
+    <div class="pie-a"><div><h2><a href="#auto-${v.id}">${esc(v.marca)} ${esc(v.modelo)}</a></h2><p class="suave">${uso(v)}</p></div>${cora(v)}<p class="precio">${precioDe(v)}</p></div>${financia(v, D.financiacion) ? '<span class="cuota">Se puede financiar</span>' : ''}</article>`; };
+const chica = (v, extra = '') => `<a class="t-auto" href="#auto-${v.id}"><span class="foto" data-foto="${v.id}">${foto(v)}</span><b>${esc(v.marca)} ${esc(v.modelo)}</b><span class="p">${precioDe(v)}</span>${extra || `<small>${uso(v)}</small>`}</a>`;
+const tira = (t, l, der = '') => (l.length ? `<div class="t-v"><h2 class="tit">${t}</h2>${der}</div><div class="tira autos-t">${l.join('')}</div>` : '');
+ruta('', '', () => { const bajas = D.vehiculos.filter((v) => v.antes && v.estado === 'disponible').sort((a, b) => (b.antes - b.precio) / b.antes - (a.antes - a.precio) / a.antes), vistos = E.vistos.map(auto).filter((v) => v && D.vehiculos.includes(v)).slice(0, 8);
+  return `<div class="ancho portada"><h1 class="pregunta">¿Qué necesitás hoy?</h1><label class="p-busca">${icono('lupa')}<input id="p-q" type="search" data-c="busca-p" placeholder="SUV hasta 30 millones, frenos…" aria-label="Buscá autos, servicios o comercios" autocomplete="off" enterkeyhint="search"></label><div id="p-res" aria-live="polite"></div><div id="p-resto"><section class="comprar"><a class="c-tit" href="#autos"><h2>Comprar un auto</h2><span>Ver todos ${icono('sigue')}</span></a>${tajos()}<a class="c-busco" href="#busco">${icono('chispa')}<span><b>¿No está el que querés?</b><small>Decí qué buscás y las agencias te escriben</small></span>${icono('sigue')}</a></section>
+    ${puertas(COMPRA, ' dos')}${loTuyo()}<h2 class="tit">Para el auto que tenés</h2>${puertas(TENES, ' sueltas')}
+    <h2 class="tit">¿No sabés qué auto comprar?</h2><a class="p-guia" href="#guia"><span><b>Cinco preguntas y te decimos cuáles mirar</b><i>Empezar ${icono('sigue')}</i></span><span class="p-fotos" aria-hidden="true">${['suv', 'hatchback', 'pickup'].map((r) => D.vehiculos.find((v) => v.rubro === r)).filter(Boolean).map((v) => `<span>${foto(v)}</span>`).join('')}</span></a>
+    ${tira('Bajaron de precio', bajas.map((v) => chica(v, `<span class="bajo">${icono('bajo')} ${pesos(v.antes - v.precio)} menos</span>`)), `<button class="mas" data-a="ver-bajas">Ver ${icono('sigue')}</button>`)}
+    ${tira('Los que miraste', vistos.map((v) => chica(v)))}
+    <h2 class="tit">Recién publicados</h2><div class="lista">${D.vehiculos.slice(0, 3).map(tarjeta).join('')}</div><a class="boton linea todos-b" href="#autos">Ver los ${D.vehiculos.length} autos</a>
+    <footer class="pie"><a href="#trabajar">${icono('trabajo')} Tengo una agencia o un comercio</a><a href="#viaje">${icono('ruta')} Salir a la ruta</a><p class="nota">Versión de prueba: las agencias, los comercios, los autos y los precios son inventados. Lo que hagas se guarda solo en este teléfono.</p></footer></div></div>`; });
+
+// ── Cabecera y menú ─────────────────────────────────────────────────────────
+const MENU = [['', 'Inicio', 'casa'], ['autos', 'Autos', 'auto'], ['servicios', 'Servicios', 'mecanica'], ['mi-auto', 'Mi auto', 'llave'], ['pedidos', 'Pedidos', 'bandeja']];
+nav.cabecera = () => {
+  const m = rutaDe(fondo || '')?.menu ?? '', n = { pedidos: sinVer(), 'mi-auto': urgentes() }, s = E.sombrero && (E.sombrero === 'pote' ? { nombre: 'POTE' } : negocio(E.sombrero)), sn = s && E.sombrero !== 'pote' ? pedidosDe(E.sombrero).filter((p) => p.sinVer.includes(E.sombrero) && !terminado(p)).length : 0;
+  const menu = $('#menu'), k = MENU.findIndex(([x]) => !enPanel() && (x || fondo === '') && m === x);
+  if (!menu.firstChild) menu.innerHTML = MENU.map(([x, t, i]) => `<a href="#${x}"><span>${icono(i)}<i class="punto" hidden></i></span>${t}</a>`).join('') + '<i class="aqui" aria-hidden="true"></i>';
+  menu.classList.toggle('sin', k < 0); if (k >= 0) menu.style.setProperty('--k', k);
+  MENU.forEach(([x], i) => { const a = menu.children[i], p = $('.punto', a); if (i === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); p.hidden = !n[x]; p.textContent = n[x] || ''; });
+  $('#cab-d').innerHTML = `<a href="#guardados" aria-label="Guardados: ${E.favs.length}">${icono('corazon')}${E.favs.length ? `<i class="punto">${E.favs.length}</i>` : ''}</a><a href="#${s ? 'panel' : 'trabajar'}" aria-label="${s ? `Panel de ${esc(s.nombre)}` : 'Agencias y comercios'}"${s ? ' class="con"' : ''}>${icono('trabajo')}${sn ? `<i class="punto">${sn}</i>` : ''}</a>`;
+  const b = $('#sombrero'); b.hidden = !s || enPanel(); if (s) b.innerHTML = `Estás como <b>${esc(s.nombre)}</b> <a href="#panel">Ir al panel</a> <button data-a="salirse">Salir</button>`;
+};
+const enPanel = () => /^(panel|atender|trabajar|puntos)/.test(fondo || '');
+
+// ── Tránsito ────────────────────────────────────────────────────────────────
+const leer = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+function rutaDe(h) { if (rutas[h]) return { ...rutas[h] }; const k = Object.keys(rutas).filter((r) => r && h.startsWith(r + '-')).sort((a, b) => b.length - a.length)[0]; return k ? { ...rutas[k], arg: h.slice(k.length + 1) } : null; }
+/** Dibuja una pantalla. `entra`: se llega hacia adelante, así que las cosas aparecen de a una. */
+function pintar(h, entra = false) {
+  soltarVencidos();
+  const r = rutaDe(h), igual = fondo === h, antes = pag._v; fondo = h; pag.innerHTML = r ? r.vista(r.arg) : falta(); pag.className = entra ? 'entra' : '';
+  if (entra || igual) rodar(pag, entra ? [] : antes); else pag._v = $$('[data-n]', pag).map((e) => +e.dataset.n);
+  document.body.classList.toggle('con-fija', !!$('.fija', pag)); nav.cabecera(); nav.alEntrar(h, entra);
+}
+nav.enPanel = enPanel;
+nav.repintar = () => { const y = scrollY; pintar(fondo); scrollTo(0, y); };
+nav.ir = (h) => { toco = true; if (leer() === h) { nav.repintar(); scrollTo(0, 0); } else location.hash = h; };
+nav.atras = (h) => { if (dentro && history.length > 1) history.back(); else nav.ir(h); };
+nav.cerrarHistoria = () => nav.atras(fondo?.startsWith('auto-') ? base : fondo || '');
+estadoH.alCambiar = (s) => { const h = `recorrer-${s}`; if (leer() !== h) { history.replaceState(null, '', `#${h}`); actual = h; } };
+function navegar() {
+  const antes = actual, h = leer(), rec = h.startsWith('recorrer-'), venia = antes?.startsWith('recorrer-');
+  if (hoja.open) hoja.close();
+  if (antes !== null) dentro = true;
+  if (!venia && antes !== null) alto[antes] = scrollY;
+  if (rec && !venia && !antes?.startsWith('auto-')) { if (fondo === null) pintar(''); actual = h; armar(h.slice(9)); if (antes !== null) abrir(); return; }
+  if (venia && h === fondo) { apagar(true); actual = h; return; }
+  // La foto tocada viaja hasta su lugar en la pantalla nueva.
+  const id = (h.match(/^auto-(.+)$/) || antes?.match(/^auto-(.+)$/) || [])[1];
+  const nombrar = (enHis) => { const e = [...$$('.va [data-foto]', his), ...$$('[data-foto]', enHis ? his : pag)].find((x) => x.dataset.foto === id && (enHis || !his.contains(x) || !his.hidden)), r = e?.getBoundingClientRect(); if (r && r.width && r.bottom > 0 && r.top < innerHeight) e.style.viewTransitionName = 'foto'; };
+  const hacer = () => { actual = h; if (rec) { if (fondo?.startsWith('auto-')) pintar(base); armar(h.slice(9)); scrollTo(0, alto[fondo] || 0); } else { if (venia) { base = fondo; apagar(false); } pintar(h, !vuelve && !venia); scrollTo(0, vuelve ? alto[h] || 0 : 0); } if (cual) nombrarBloque(era ? $('.perfil-c', pag) : [...$$('.puerta,.util,.tajo', pag)].find((e) => e.getAttribute('href') === `#${antes}`)); vuelve = false; if (id) nombrar(rec); };
+  // El recuadro tocado se estira hasta volverse la cabecera de la pantalla nueva; al volver, se achica a su lugar.
+  const era = !vuelve && bloque?.isConnected ? bloque : null, cual = !id && !rec && !venia && (era || (vuelve ? $('.perfil-c', pag) : null)), aLaVista = (e) => { const r = e?.getBoundingClientRect(); return r && r.width && r.bottom > 40 && r.top < innerHeight - 40; };
+  const nombrarBloque = (e) => { if (aLaVista(e)) e.style.viewTransitionName = 'bloque'; };
+  const limpiar = () => { for (const e of $$('[data-foto],.puerta,.util,.tajo,.perfil-c')) e.style.viewTransitionName = ''; };
+  limpiar();
+  if (antes === null || !document.startViewTransition || calma.matches) hacer();
+  else { if (id) { if (tocada?.isConnected && tocada.dataset.foto === id) tocada.style.viewTransitionName = 'foto'; else nombrar(!his.hidden); } if (cual) nombrarBloque(cual); document.startViewTransition(hacer).finished.finally(limpiar); }
+  tocada = null; bloque = null; if (antes !== null && !rec) pag.focus({ preventScroll: true });
+}
+addEventListener('popstate', () => { vuelve = !toco; });
+addEventListener('hashchange', () => { toco = false; navegar(); });
+history.scrollRestoration = 'manual';
+
+// ── Toques, campos y envíos ─────────────────────────────────────────────────
+document.addEventListener('click', (ev) => {
+  if (estadoH.arrastro) { ev.preventDefault(); return; }
+  const l = ev.target.closest('a[href^="#"]');
+  if (l) { const h = l.getAttribute('href').slice(1); toco = true; vuelve = false; bloque = l.closest('.puerta,.util,.tajo'); tocada = l.dataset.foto ? l : $('[data-foto]', l.hasAttribute('data-ver') ? $('.va', l.closest('.panel')) : l) || $('[data-foto]', l.closest('.auto') || l); if (h === leer()) { ev.preventDefault(); toco = false; if (hoja.open) hoja.close(); scrollTo({ top: 0, behavior: calma.matches ? 'auto' : 'smooth' }); } return; }
+  const b = ev.target.closest('[data-a]'); if (b) acciones[b.dataset.a]?.(b, b.dataset, ev); else if (ev.target === hoja) hoja.close();
+});
+document.addEventListener('input', (ev) => { const e = ev.target; if (e.type === 'file') return; if ('plata' in e.dataset) conPuntos(e); if (e.dataset.c) cambios[e.dataset.c]?.(e, ev); });
+document.addEventListener('change', (ev) => { const e = ev.target; if (e.type === 'file' && e.dataset.c) cambios[e.dataset.c]?.(e, ev); });
+document.addEventListener('submit', (ev) => { ev.preventDefault(); const f = ev.target, d = {}; for (const [k, v] of new FormData(f)) { if (v instanceof File) continue; d[k] = k in d ? [].concat(d[k], v) : v; } formularios[f.dataset.f]?.(d, f, ev.submitter); });
+
+// Si sale una versión nueva mientras alguien escribe, lo escrito vuelve a su lugar.
+const hot = window.claude?.hot, campos = () => $$('input,textarea,select', pag).filter((e) => e.id && !['file', 'radio', 'checkbox'].includes(e.type)).map((e) => [e.id, e.value]);
+const arranca = (d) => { navegar(); if (d?.ruta === leer()) for (const [i, x] of d.campos || []) { const e = document.getElementById(i); if (e && !e.dataset.c) e.value = x; } };
+hot?.snapshot?.(() => ({ ruta: leer(), campos: campos() }));
+if (hot?.ready) hot.ready(arranca); else arranca(hot?.data);
