@@ -11,7 +11,7 @@ import { financia } from './financiacion.js';
 import { rodar, quieto } from './movimiento.js';
 import './busco.js';
 import { pasosCompra } from './elegir.js';
-import { soltarVencidos, auto } from './datos.js';
+import { soltarVencidos, auto, EN_LA_NUBE } from './datos.js';
 import { his, armar, abrir, apagar, estadoH } from './historia.js';
 
 document.documentElement.classList.toggle('viva', !quieto.matches);
@@ -52,7 +52,7 @@ ruta('', '', () => { const bajas = D.vehiculos.filter((v) => v.antes && v.estado
     ${tira('Bajaron de precio', bajas.map((v) => chica(v, `<span class="bajo">${icono('bajo')} ${pesos(v.antes - v.precio)} menos</span>`)), `<button class="mas" data-a="ver-bajas">Ver ${icono('sigue')}</button>`)}
     ${tira('Los que miraste', vistos.map((v) => chica(v)))}
     <h2 class="tit">Recién publicados</h2><div class="lista">${D.vehiculos.slice(0, 3).map(tarjeta).join('')}</div><a class="boton linea todos-b" href="#autos">Ver los ${D.vehiculos.length} autos</a>
-    <footer class="pie"><a href="#trabajar">${icono('trabajo')} Tengo una agencia o un comercio</a><a href="#viaje">${icono('ruta')} Salir a la ruta</a><p class="nota">Versión de prueba: las agencias, los comercios, los autos y los precios son inventados. Lo que hagas se guarda solo en este teléfono.</p></footer></div></div>`; });
+    <footer class="pie"><a href="#trabajar">${icono('trabajo')} Tengo una agencia o un comercio</a><a href="#viaje">${icono('ruta')} Salir a la ruta</a><p class="nota">${EN_LA_NUBE ? 'Versión de prueba: los autos, los precios y los comercios son inventados. Los autos se ven igual en todos los teléfonos; lo que hagas (consultas, cambios en el panel) se guarda solo en este teléfono.' : 'Versión de prueba: las agencias, los comercios, los autos y los precios son inventados. Lo que hagas se guarda solo en este teléfono.'}</p></footer></div></div>`; });
 
 // ── Cabecera y menú ─────────────────────────────────────────────────────────
 const MENU = [['', 'Inicio', 'casa'], ['autos', 'Autos', 'auto'], ['servicios', 'Servicios', 'mecanica'], ['mi-auto', 'Mi auto', 'llave'], ['pedidos', 'Pedidos', 'bandeja']];
