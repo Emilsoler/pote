@@ -4,6 +4,7 @@
 const quieto = matchMedia('(prefers-reduced-motion:reduce)');
 const yaGiro = new Set(); // una sola vez por visita: 'autos' y 'campo' por separado
 const NS = 'http://www.w3.org/2000/svg';
+const lento = /[?&]lento\b/.test(location.search) ? 6 : 1; // solo para revisar: ?lento lo pasa en cámara lenta
 
 document.head.insertAdjacentHTML('beforeend', `<style data-rodillos>
 .r-ventana{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
@@ -36,7 +37,7 @@ const mezcla = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--)
 /** Hace girar un recuadro. `i` = su lugar en la fila: los de más a la derecha giran un poco más y frenan después. */
 function girar(t, otros, i, alFin) {
   const H = t.clientHeight; if (!H || !otros.length) { alFin(); return; }
-  const k = 6 + i, T = 700 + i * 120, abajo = i % 2 === 0, D = k * H, pasa = 0.08 * H; // pasa: se pasa un poquito y vuelve, como el rodillo que traba
+  const k = 6 + i, T = (700 + i * 120) * lento, abajo = i % 2 === 0, D = k * H, pasa = 0.08 * H; // pasa: se pasa un poquito y vuelve, como el rodillo que traba
   const lista = mezcla(otros), de = Array.from({ length: k }, (_, n) => lista[n % lista.length]), extra = lista[(k + 1) % lista.length];
   const v = document.createElement('span'), tira = document.createElement('span'), { f, b } = filtro();
   v.className = 'r-ventana'; v.setAttribute('aria-hidden', 'true'); v.style.filter = `url(#${f.id})`; tira.className = 'r-tira'; tira.style.setProperty('--h', `${H}px`);
