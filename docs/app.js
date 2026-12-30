@@ -13,6 +13,7 @@ import './busco.js';
 import { pasosCompra } from './elegir.js';
 import { soltarVencidos, auto, EN_LA_NUBE } from './datos.js';
 import { his, armar, abrir, apagar, estadoH } from './historia.js';
+import { lados } from './campo.js';
 
 document.documentElement.classList.toggle('viva', !quieto.matches);
 const pag = $('#pagina'), alto = {}; // alto: dónde había quedado cada pantalla
@@ -46,7 +47,7 @@ const tarjeta = (v) => { const a = agDe(v); return `<article class="auto"><a cla
 const chica = (v, extra = '') => `<a class="t-auto" href="#auto-${v.id}"><span class="foto" data-foto="${v.id}">${foto(v)}</span><b>${esc(v.marca)} ${esc(v.modelo)}</b><span class="p">${precioDe(v)}</span>${extra || `<small>${uso(v)}</small>`}</a>`;
 const tira = (t, l, der = '') => (l.length ? `<div class="t-v"><h2 class="tit">${t}</h2>${der}</div><div class="tira autos-t">${l.join('')}</div>` : '');
 ruta('', '', () => { const bajas = D.vehiculos.filter((v) => v.antes && v.estado === 'disponible').sort((a, b) => (b.antes - b.precio) / b.antes - (a.antes - a.precio) / a.antes), vistos = E.vistos.map(auto).filter((v) => v && D.vehiculos.includes(v)).slice(0, 8);
-  return `<div class="ancho portada"><h1 class="pregunta">¿Qué necesitás hoy?</h1><label class="p-busca">${icono('lupa')}<input id="p-q" type="search" data-c="busca-p" placeholder="SUV hasta 30 millones, frenos…" aria-label="Buscá autos, servicios o comercios" autocomplete="off" enterkeyhint="search"></label><div id="p-res" aria-live="polite"></div><div id="p-resto"><section class="comprar"><a class="c-tit" href="#autos"><h2>Comprar un auto</h2><span>Ver todos ${icono('sigue')}</span></a>${tajos()}<a class="c-busco" href="#busco">${icono('chispa')}<span><b>¿No está el que querés?</b><small>Decí qué buscás y las agencias te escriben</small></span>${icono('sigue')}</a></section>
+  return `<div class="ancho portada">${lados('autos')}<h1 class="pregunta">¿Qué necesitás hoy?</h1><label class="p-busca">${icono('lupa')}<input id="p-q" type="search" data-c="busca-p" placeholder="SUV hasta 30 millones, frenos…" aria-label="Buscá autos, servicios o comercios" autocomplete="off" enterkeyhint="search"></label><div id="p-res" aria-live="polite"></div><div id="p-resto"><section class="comprar"><a class="c-tit" href="#autos"><h2>Comprar un auto</h2><span>Ver todos ${icono('sigue')}</span></a>${tajos()}<a class="c-busco" href="#busco">${icono('chispa')}<span><b>¿No está el que querés?</b><small>Decí qué buscás y las agencias te escriben</small></span>${icono('sigue')}</a></section>
     ${puertas(COMPRA, ' dos')}${loTuyo()}<h2 class="tit">Para el auto que tenés</h2>${puertas(TENES, ' sueltas')}
     <h2 class="tit">¿No sabés qué auto comprar?</h2><a class="p-guia" href="#guia"><span><b>Cinco preguntas y te decimos cuáles mirar</b><i>Empezar ${icono('sigue')}</i></span><span class="p-fotos" aria-hidden="true">${['suv', 'hatchback', 'pickup'].map((r) => D.vehiculos.find((v) => v.rubro === r)).filter(Boolean).map((v) => `<span>${foto(v)}</span>`).join('')}</span></a>
     ${tira('Bajaron de precio', bajas.map((v) => chica(v, `<span class="bajo">${icono('bajo')} ${pesos(v.antes - v.precio)} menos</span>`)), `<button class="mas" data-a="ver-bajas">Ver ${icono('sigue')}</button>`)}
