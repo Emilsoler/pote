@@ -7,7 +7,7 @@ import { SERVICIOS, editaPrecios, leePrecios } from './lavado.js';
 import { panelStock } from './repuestos.js';
 import { stockDe } from './stock.js';
 
-if (!document.querySelector('link[data-comercio]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="comercio.css?v=5" data-comercio>');
+if (!document.querySelector('link[data-comercio]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="comercio.css?v=6" data-comercio>');
 
 const yo = () => negocio(E.sombrero);
 const lava = (n) => ['lavadero', 'detail'].includes(n.categoria);
@@ -26,11 +26,11 @@ const BUSCADO = { repuestos: [['Pastillas de freno Fiat Cronos', 9], ['Batería 
 const conStock = (n) => stockDe(n).length > 0;
 const invita = (n) => { const a = E.fichas[n.id]?.ayudaStock; return a ? `<div class="tarjeta-c suave"><h3>Pediste ayuda para subir tu stock</h3><p>${a.via === 'archivo' ? 'Recibimos tu lista.' : 'Te vamos a llamar.'} En la versión final, POTE la carga por vos y te avisa cuando esté lista. Mientras tanto, los pedidos te siguen llegando igual.</p></div>` : `<div class="tarjeta-c invita-c"><h3>¿Querés subir tu stock y lista de precios? Te ayudamos.</h3><p>No hace falta para recibir pedidos. Pero con tu lista cargada aparecés cuando alguien busca un repuesto, con tu precio, y te llegan reservas directas.</p><a class="boton" href="#panel-stock">Quiero subirla</a></div>`; };
 const LLEGAN = {
-  repuestos: ['No tenés que cargar tu stock para vender', ['La gente escribe qué repuesto necesita y para qué auto, o un mecánico te lo pide para el taller.', 'Le llega a todas las casas de repuestos de POTE a la vez.', 'Contestás con el precio y si lo llevás o lo pasan a buscar. Elige el que mejor contesta.']],
+  repuestos: ['No tenés que cargar tu stock para vender', ['La gente escribe qué repuesto necesita y para qué auto, o un mecánico te lo pide para el taller.', 'Le llega a todas las casas de repuestos de POTE a la vez.', 'Contestás con el precio y si lo llevás o lo pasan a buscar. La persona elige la respuesta que más le sirve.']],
   turno: ['Para empezar no tenés que cargar nada', ['La gente te encuentra en POTE y te pide un turno o te hace una consulta.', 'Te llega acá y te avisamos por WhatsApp.', 'Lo confirmás y queda en tu agenda.']],
-  grua: ['Para empezar no tenés que cargar nada', ['Alguien se queda con el auto parado y pide una grúa.', 'Le llega a todas las grúas de POTE a la vez.', 'Contestás con precio cerrado y elige el que le sirve.']],
+  grua: ['Para empezar no tenés que cargar nada', ['Alguien se queda con el auto parado y pide una grúa.', 'Le llega a todas las grúas de POTE a la vez.', 'Contestás con precio cerrado y la persona elige la que más le sirve.']],
   gestoria: ['Para empezar no tenés que cargar nada', ['Alguien compra o vende un auto y pide el trámite.', 'Te llega acá con los datos del auto.', 'Le pedís los papeles y seguís el trámite desde el pedido.']],
-  seguros: ['Para empezar no tenés que cargar nada', ['Alguien pide cotizar el seguro de su auto.', 'Le llega a los productores de POTE a la vez.', 'Mandás tu cotización y elige.']],
+  seguros: ['Para empezar no tenés que cargar nada', ['Alguien pide cotizar el seguro de su auto.', 'Le llega a los productores de POTE a la vez.', 'Mandás tu cotización y la persona elige.']],
 };
 function comoTeLlegan(n) {
   const [t, pasos] = LLEGAN[n.categoria] || LLEGAN.turno;

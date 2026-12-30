@@ -71,3 +71,4 @@
 .escalera-c li.hecho b{color:var(--suave)}
 .plan-i.libre{background:var(--pino)}.plan-i.fuerte{background:var(--tinta)}
 .escalon-c{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}.plan-c.fuerte .escalon-c{color:#D9D2E6}
+.plan-c:not(.fuerte) li svg{color:var(--pino)}
