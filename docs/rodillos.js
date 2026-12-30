@@ -3,7 +3,7 @@
 // Quien pidió "reducir movimiento" en el teléfono no ve nada de esto.
 const quieto = matchMedia('(prefers-reduced-motion:reduce)');
 const yaGiro = new Set();
-const anotar = (m) => { if (!/[?&]lento\b/.test(location.search)) return; let p = document.getElementById('r-log'); if (!p) { p = document.createElement('pre'); p.id = 'r-log'; p.style.cssText = 'position:fixed;left:0;bottom:70px;z-index:99;background:#000c;color:#0f0;font:10px monospace;margin:0;padding:3px;max-width:100%;white-space:pre-wrap'; document.body.append(p); } p.textContent += m + '\n'; };
+const anotar = (m) => { if (!/[?&]log\b/.test(location.search)) return; let p = document.getElementById('r-log'); if (!p) { p = document.createElement('pre'); p.id = 'r-log'; p.style.cssText = 'position:fixed;left:0;bottom:70px;z-index:99;background:#000c;color:#0f0;font:10px monospace;margin:0;padding:3px;max-width:100%;white-space:pre-wrap'; document.body.append(p); } p.textContent += m + '\n'; };
 anotar('rodillos cargado, quieto=' + quieto.matches); // una sola vez por visita: 'autos' y 'campo' por separado
 const NS = 'http://www.w3.org/2000/svg';
 const lento = /[?&]lento\b/.test(location.search) ? +(location.search.match(/lento=(\d+)/) || [0, 6])[1] : 1; // solo para revisar: ?lento lo pasa en cámara lenta
