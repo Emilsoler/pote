@@ -349,3 +349,7 @@ img.logo{display:block;background:none}
   .perfil-c:has(.vitrina) .ancho{min-height:300px;align-content:center}
 }
 @media (prefers-reduced-motion:reduce){.placa,.placa::after,.piso{animation:none}}
+
+/* Match: más aire entre las dos columnas para que se vean las líneas que las unen */
+.cruce,.corre.cruce{grid-template-columns:1fr 78px 1.25fr}
+@media (min-width:700px){.cruce,.corre.cruce{grid-template-columns:1fr clamp(130px,16vw,200px) 1.25fr;padding-inline:20px}}
