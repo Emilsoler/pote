@@ -320,7 +320,7 @@ body:not(.quieta) .cab{view-transition-name:cab}body:not(.quieta) .menu{view-tra
 
 @media(min-width:760px){.puertas.dos{grid-template-columns:1fr 1fr}.puertas.dos .puerta{min-height:92px;clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}.puertas.dos .puerta:last-child{grid-column:auto;flex-direction:column;align-items:stretch;justify-content:space-between;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}.puertas.sueltas{border-radius:20px}}
 .volver-c{display:flex;gap:9px;align-items:center;justify-content:center;width:100%}
-/* Logos reales de las agencias (imágenes, no dibujos de una tinta) */
-img.logo{object-fit:contain;display:block}
-.av img.logo{width:78%;height:78%;border-radius:50%;background:#fff}
-.tajo img.logo{background:#fff;border-radius:50%;padding:6%;height:70%!important;top:6%!important}
+/* Logos reales de las agencias (imágenes cuadradas, recortadas en círculo) */
+img.logo{display:block;object-fit:cover;border-radius:50%;overflow:hidden!important;background:#fff}
+.av img.logo{width:100%;height:100%}
+.tajo img.logo{padding:0;height:58%!important;top:12%!important;box-shadow:0 6px 18px rgb(0 0 0/.18)}
