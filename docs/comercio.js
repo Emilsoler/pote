@@ -7,7 +7,7 @@ import { SERVICIOS, editaPrecios, leePrecios } from './lavado.js';
 import { panelStock } from './repuestos.js';
 import { stockDe } from './stock.js';
 
-if (!document.querySelector('link[data-comercio]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="comercio.css?v=4" data-comercio>');
+if (!document.querySelector('link[data-comercio]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="comercio.css?v=5" data-comercio>');
 
 const yo = () => negocio(E.sombrero);
 const lava = (n) => ['lavadero', 'detail'].includes(n.categoria);
