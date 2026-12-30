@@ -13,7 +13,7 @@ import './busco.js';
 import { pasosCompra } from './elegir.js';
 import { soltarVencidos, auto, EN_LA_NUBE } from './datos.js';
 import { his, armar, abrir, apagar, estadoH } from './historia.js';
-import { lados } from './campo.js?v=2';
+import { lados } from './campo.js?v=3';
 
 document.documentElement.classList.toggle('viva', !quieto.matches);
 const pag = $('#pagina'), alto = {}; // alto: dónde había quedado cada pantalla

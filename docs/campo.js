@@ -77,7 +77,6 @@ ruta('campo', '', () => `<div class="ancho portada cm">${lados('campo')}<h1 clas
   <h2 class="tit">Máquinas</h2>${chips('tipo', [['', 'Todas'], ...Object.entries(TIPOS).map(([k, [t]]) => [k, t])])}${chips('estado', [['', 'Nuevas y usadas'], ['nueva', 'Nuevas'], ['usada', 'Usadas']])}
   <p class="cm-cuenta">${plural(filtradas().length, 'máquina', 'máquinas')}</p>${grilla(filtradas())}${financiar()}
   <h2 class="tit">Servicios para el campo</h2>${filas(SERVICIOS.map(([t, p, ic, tono]) => `<li><button data-a="campo-prueba">${redondo(ic, tono)}<span><b>${t}</b><small>${p}</small></span>${icono('entra')}</button></li>`))}
-  <a class="franja lila" href="#servicio-seguros">${icono('seguros')}<span><b>Asegurar la maquinaria</b><small>Cotizaciones</small></span>${icono('sigue')}</a>
   <footer class="pie"><p class="nota">Versión de prueba: los concesionarios, las máquinas, los precios y los servicios del campo son inventados.</p></footer></div>`);
 
 ruta('concesionario', '', (s) => {
