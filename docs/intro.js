@@ -31,10 +31,10 @@
     capa.style.opacity = '0';
     setTimeout(function () { capa.remove(); }, 400);
   }
-  v.addEventListener('ended', cerrar);
+  v.addEventListener('ended', function () { setTimeout(cerrar, 1000); }); // el cierre con POTE y la frase queda 1 segundo más
   v.addEventListener('error', cerrar);
   capa.addEventListener('click', cerrar);
-  setTimeout(cerrar, 4500); // por si el teléfono no deja reproducir
+  setTimeout(cerrar, 5500); // por si el teléfono no deja reproducir
 
   function poner() {
     document.body.appendChild(capa);
