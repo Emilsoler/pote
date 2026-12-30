@@ -27,14 +27,36 @@ export function revisar(p, hoy = new Date()) {
   return null;
 }
 
+/**
+ * Vista previa: fuera de la web publicada (por ejemplo, la copia para probar que no puede salir a internet),
+ * si la función no se alcanza, la página arma sola los mismos precios de prueba. En la web publicada, nunca:
+ * ahí, sin conexión, se avisa y se ofrece pedir a los productores.
+ */
+export const VISTA_PREVIA = typeof location !== 'undefined' && !/(^|\.)github\.io$/i.test(location.hostname);
+const cien = (n) => Math.round(n / 100) * 100;
+/** Copia de simular() de supabase/functions/sancor-cotizar/logica.ts. Si cambia allá, cambiarla acá. */
+export function simular(p, hoy = new Date()) {
+  const edad = Math.max(0, hoy.getFullYear() - p.anio), suma = cien(28_000_000 * Math.max(0.35, 1 - edad * 0.06));
+  const k = ({ particular: 1, trabajo: 1.15, aplicaciones: 1.35 }[p.uso] || 1) * (p.gnc ? 1.06 : 1);
+  const rc = cien(26_000 * k), tc = cien(rc + suma * 0.0016 * k), tcg = cien(tc * 1.18), tr = cien(rc + suma * 0.0042 * k);
+  const l = [
+    { codigo: 'PRUEBA-RC', nombre: 'Responsabilidad civil', detalle: 'Daños a otras personas y a sus cosas. Es la obligatoria.', premio_mensual: rc, suma_asegurada: null, franquicia: null },
+    { codigo: 'PRUEBA-TC', nombre: 'Terceros completo', detalle: 'Suma robo, incendio y destrucción total.', premio_mensual: tc, suma_asegurada: suma, franquicia: null },
+    { codigo: 'PRUEBA-TCG', nombre: 'Terceros completo con granizo', detalle: 'Lo mismo, más granizo, cristales y cerraduras.', premio_mensual: tcg, suma_asegurada: suma, franquicia: null },
+    { codigo: 'PRUEBA-TR', nombre: 'Todo riesgo con franquicia', detalle: 'Suma los choques tuyos. Una parte del arreglo la pagás vos.', premio_mensual: tr, suma_asegurada: suma, franquicia: cien(suma * 0.02) },
+  ];
+  return edad > 15 ? l.slice(0, 3) : l;
+}
+
 /** Pide la cotización. Siempre devuelve { coberturas, modo, aviso } o { error }, nunca revienta. */
-export async function cotizar(p, f = fetch) {
+export async function cotizar(p, f = fetch, previa = VISTA_PREVIA) {
   try {
     const r = await f(FUNCION, { method: 'POST', headers: { 'content-type': 'application/json', apikey: NUBE.clave }, body: JSON.stringify(p) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !Array.isArray(j.coberturas)) return { error: j.error || 'No pudimos cotizar ahora. Pedile la cotización a los productores.' };
     return { coberturas: j.coberturas, modo: j.modo, aviso: j.aviso || null, aseguradora: j.aseguradora || 'Sancor Seguros', id: j.id || null };
   } catch {
+    if (previa) return { coberturas: simular(p), modo: 'prueba', aseguradora: 'Sancor Seguros', id: null, aviso: 'Vista previa: precios de prueba armados en el teléfono, sin hablar con Sancor.' };
     return { error: 'No hay conexión con la nube. Probá de nuevo o pedile la cotización a los productores.' };
   }
 }

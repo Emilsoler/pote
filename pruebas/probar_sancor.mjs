@@ -84,6 +84,8 @@ assert.equal(P.parecida('TODO RIESGO c/franquicia'), 'tr'); assert.equal(P.parec
 // La página contra la función de verdad (atender), sin red
 const puente = async (url, op) => { assert.equal(url, P.FUNCION); return atender(new Request(url, { ...op, headers: { ...op.headers, origin: 'https://emilsoler.github.io' } }), {}, async () => { throw new Error(); }); };
 const res = await P.cotizar(pd, puente); assert.equal(res.modo, 'prueba'); assert.equal(res.coberturas.length, 4);
-assert.ok((await P.cotizar({ ...pd, cp: '' }, puente)).error); assert.ok((await P.cotizar(pd, async () => { throw new Error('sin red'); })).error);
-bien('la página arma el pedido, entiende la respuesta y no revienta sin red');
+assert.ok((await P.cotizar({ ...pd, cp: '' }, puente)).error); assert.ok((await P.cotizar(pd, async () => { throw new Error('sin red'); }, false)).error);
+const pre = await P.cotizar(pd, async () => { throw new Error('bloqueado'); }, true); assert.equal(pre.modo, 'prueba'); assert.ok(pre.aviso.startsWith('Vista previa'));
+assert.deepEqual(P.simular(pd, new Date('2026-12-30')), L.simular(L.validar(pd).pedido, new Date('2026-12-30'))); // la copia de la página da lo mismo que la función
+bien('la página arma el pedido, entiende la respuesta y no revienta sin red; en la vista previa cotiza sola, igual que la función');
 console.log(`\n${ok} pruebas bien`);

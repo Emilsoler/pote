@@ -91,7 +91,7 @@ export function pasosCompra(id) {
     ['verlo', 'Andá a verlo', vi ? `Visita: ${estadoDe(vi)}` : 'Pedí día y hora, y manejalo', !!vi, vi ? `pedido-${vi.id}` : `visita-${id}`, 'agenda', vi ? 'Ver' : 'Pedir la visita'],
     ...(v.km === 0 ? [] : [['revisar', 'Revisalo bien', rev ? `${rev} de ${REVISAR.length} cosas miradas` : 'La lista para llevar, o que lo vea un mecánico', rev >= REVISAR.length, `revisar-${id}`, 'tareas', 'Abrir la lista']]),
     ['apartar', 'Apartalo', ap ? estadoDe(ap) : '48 horas, sin poner plata', !!ap && ap.paso > 0, ap ? `pedido-${ap.id}` : `apartar-${id}`, 'sena', ap ? 'Ver' : 'Pedir que lo aparten'],
-    ['seguro', 'Aseguralo antes de retirarlo', se ? `Seguro: ${estadoDe(se)}` : 'No salgas a la calle sin póliza', !!se && se.paso >= 2, se ? `pedido-${se.id}` : `cotizar-v-${id}`, 'seguros', se ? 'Ver' : 'Pedir precios'],
+    ['seguro', 'Aseguralo antes de retirarlo', se ? `Seguro: ${estadoDe(se)}` : 'No salgas a la calle sin póliza', !!se && se.paso >= 2, se ? `pedido-${se.id}` : `sancor-v-${id}`, 'seguros', se ? 'Ver' : 'Ver precios'],
     ['papeles', 'Ponelo a tu nombre', tr ? `Trámite: ${estadoDe(tr)}` : pap ? `${pap} de ${PAPELES.compra.length} papeles listos` : 'Tenés 10 días desde la firma', !!tr && tr.paso >= 3, tr ? `pedido-${tr.id}` : 'transferencia', 'gestoria', tr ? 'Ver' : 'Qué hace falta'],
     ['mio', 'Cargalo en Mi auto', 'Y no se te pasa ningún vencimiento', E.autos.some((a) => a.marca === v.marca && a.modelo === v.modelo && a.anio === v.anio), `cargar-auto-de-${id}`, 'llave', 'Cargarlo'],
   ].map(([k, t, s, auto1, h, ic, b]) => ({ k, t, s, h, ic, b, solo: auto1, ya: auto1 || !!E.marcas[`compra-${id}-${k}`] }));

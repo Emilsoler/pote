@@ -20,7 +20,7 @@ formularios.cotizar = (d) => { const a = queAuto(d), para = a && elegidos(d); if
 let deDonde = '';
 const vehiculo = (arg) => { const a = String(arg || ''), k = a.slice(0, 1), id = a.slice(2), x = k === 'v' ? auto(id) : k === 'm' ? miAuto(id) : null; return x ? { k, x } : null; };
 ruta('sancor', 'servicios', (arg) => { deDonde = arg || ''; const a = vehiculo(arg), v = a?.x || {}, gnc = /gnc/i.test(v.combustible || ''), cero = a?.k === 'v' && v.km === 0;
-  return `${cabeza({ t: 'Precio al instante', p: 'Cargás tu auto y Sancor Seguros te muestra coberturas y precios.', tono: 'violeta', volver: vuelta })}<div class="ancho angosto apila"><form class="form" data-f="sancor">
+  return `${cabeza({ t: 'Precio al instante', p: 'Cargás tu auto y Sancor Seguros te muestra coberturas y precios.', tono: 'violeta', volver: a?.k === 'v' && E.compra === v.id ? ['compra', 'Tu compra'] : vuelta })}<div class="ancho angosto apila"><form class="form" data-f="sancor">
   <div class="dos-c">${campo('Marca', 'marca', { v: v.marca, req: 1, ph: 'Fiat' })}${campo('Modelo', 'modelo', { v: v.modelo, req: 1, ph: 'Cronos' })}</div>
   <div class="dos-c">${campo('Versión', 'version', { v: v.version, ph: 'Drive 1.3' })}${campo('Año', 'anio', { v: v.anio, req: 1, num: 1, tope: 4, ph: '2022' })}</div>
   ${opciones('¿Para qué lo usás?', 'uso', USOS, 'particular')}${campo('Código postal', 'cp', { v: E.cp || '2550', req: 1, num: 1, tope: 4, ayuda: 'Donde duerme el auto. Bell Ville es 2550.' })}
