@@ -18,7 +18,7 @@ export async function traerDeLaNube() {
       pedir('autos', 'select=*,fotos(ruta,orden),preguntas(texto,respuesta,creada,respondida)&order=publicado.desc'),
       pedir('condiciones_financiacion', 'select=habilitada,condiciones&id=eq.1'),
     ]);
-    const agencias = ags.map((a) => ({ id: a.id, slug: a.slug, nombre: a.nombre, ciudad: a.ciudad || 'Bell Ville', descripcion: a.descripcion || '', direccion: a.direccion || '', horario: a.horario || '', whatsapp: a.whatsapp || '', desde: a.desde || null, logo: a.logo_url ? archivo(a.logo_url) + (a.logo_url.startsWith('logos/') ? '?v=3' : '') : null, activa: true, creada: a.creado }));
+    const agencias = ags.map((a) => ({ id: a.id, slug: a.slug, nombre: a.nombre, ciudad: a.ciudad || 'Bell Ville', descripcion: a.descripcion || '', direccion: a.direccion || '', horario: a.horario || '', whatsapp: a.whatsapp || '', desde: a.desde || null, logo: a.logo_url ? archivo(a.logo_url) + (a.logo_url.startsWith('logos/') ? '?v=4' : '') : null, activa: true, creada: a.creado }));
     const vehiculos = autos.map((v) => ({
       id: v.id, agencia: v.agencia_id, rubro: v.rubro, marca: v.marca, modelo: v.modelo, version: v.version || '', anio: v.anio, precio: Number(v.precio) || 0, km: v.km ?? 0,
       combustible: v.combustible || '', caja: v.caja || '', color: v.color || '', comentario: v.comentario || '',
