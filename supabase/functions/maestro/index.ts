@@ -84,7 +84,7 @@ async function manejar(req: Request, cors: Record<string, string>) {
     const email = texto(p.email, 200).toLowerCase(), clave = String(p.clave || ''), nombre = texto(p.nombre, 120);
     if (!mailOk(email)) throw new Falla('El mail no es válido.');
     if (clave.length < 10 || clave.length > 72) throw new Falla('La contraseña tiene que tener al menos 10 caracteres.');
-    const h = await huella(texto(p.codigo, 40).toUpperCase());
+    const cod = texto(p.codigo, 40).toUpperCase().replace(/[^A-Z0-9]/g, ''), h = await huella(cod.match(/.{1,4}/g)?.join('-') || ''); // con o sin guiones
     const u = await rest('POST', 'rpc/usar_codigo_alta', { p_huella: h });
     if (!u.ok || u.j !== true) throw new Falla('El código no sirve o ya se usó.', 403);
     const c = await base('POST', '/auth/v1/admin/users', { email, password: clave, email_confirm: true, user_metadata: { nombre } });
