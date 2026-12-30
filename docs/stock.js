@@ -10,7 +10,8 @@ export const PIEZAS = {
   bateria: ['Batería de 65 Ah', 'arranque electricidad', 145000, 1], lubricante: ['Aceite 5W-30, bidón de 4 litros', 'motor service lubricante', 52000, 1], escobillas: ['Escobillas limpiaparabrisas, el par', 'goma lluvia', 18500, 1], lampara: ['Lámpara H7', 'foco luz faro', 7200, 1], refrigerante: ['Refrigerante, bidón de 5 litros', 'anticongelante agua', 21000, 1], liquido: ['Líquido de frenos DOT 4', 'freno', 8900, 1],
 };
 export const MODELOS = [['Volkswagen', 'Gol Trend', 1], ['Peugeot', '208', 1.12], ['Fiat', 'Cronos', .98], ['Chevrolet', 'Onix', 1.08], ['Renault', 'Kangoo', .96], ['Renault', 'Sandero', .97], ['Ford', 'Ka', .95], ['Ford', 'EcoSport', 1.2], ['Toyota', 'Corolla', 1.4], ['Toyota', 'Hilux', 1.75], ['Ford', 'Ranger', 1.7], ['Volkswagen', 'Amarok', 1.85]];
-const CASAS = { k3: [1.04, .8, 0], k19: [.94, .7, 1], k20: [1, .65, 2], k21: [1.1, .72, 3] };
+// Repuestos La Terminal (k3) arranca sin stock cargado: muestra que la casa puede trabajar solo con pedidos y consultas.
+const CASAS = { k19: [.94, .7, 1], k20: [1, .65, 2], k21: [1.1, .72, 3] };
 const memo = {};
 function arma(id) {
   if (memo[id]) return memo[id]; const casa = CASAS[id]; if (!casa) return []; const [caro, hay, sal] = casa, l = []; let s = 77 + sal * 131; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) azar();
