@@ -151,7 +151,7 @@ document.addEventListener('load', (e) => {
     const claro = n > 0 && (s / n > 150 || bl / n >= 0.25); // logo claro (o con mucho blanco): va sobre fondo oscuro i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
     { // Logos alargados: se giran en 3D hacia adentro del recuadro (como un cartel que se aleja), así entran enteros
       const r = i.naturalWidth / i.naturalHeight, g = r < 1.9 ? 0 : r < 2.6 ? 45 : r < 4 ? 55 : 62;
-      i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.classList.toggle('girado', g > 0); }
+      i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.style.setProperty('--tan', Math.tan(g * Math.PI / 180).toFixed(2)); i.classList.toggle('girado', g > 0); }
     const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
