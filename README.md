@@ -11,6 +11,16 @@ App de autos de Bell Ville: agencias, financiación de la Mutual, seguros, talle
 - `pruebas/probar_datos.mjs`: prueba de la capa de datos con la nube simulada.
 - `PLAN-etapa2.md`: el plan para pasar de la maqueta a la app de verdad.
 
+## Seguros con Sancor (preparado, esperando las llaves)
+
+- `supabase/functions/sancor-cotizar/`: la función que le pide la cotización a Sancor. La página le pregunta a ella, y ella a Sancor (las llaves nunca llegan a la página).
+- `supabase/migrations/003_cotizaciones_seguro.sql`: la tabla donde queda anotada cada cotización (sin nombre ni teléfono).
+- `docs/sancor.js` y la pantalla «Precio al instante» (`#sancor`) en `docs/seguros.js`.
+- Mientras falte alguna llave, la función contesta con **precios de prueba** y la pantalla lo dice bien grande.
+- Las llaves se cargan en Supabase → proyecto «pote» → Edge Functions → Secrets: `SANCOR_CLIENT_ID` (la Clave de la app), `SANCOR_CLIENT_SECRET` (el Secreto), `SANCOR_WS_USER` y `SANCOR_WS_PASSWORD` (el usuario de WS del productor) y `SANCOR_BASE_URL` (la dirección de las APIs, sale del portal).
+- Lo marcado `TODO` en `sancor.ts` se completa con la documentación del Portal de Desarrolladores de Sancor.
+- Prueba sin red: `node pruebas/probar_sancor.mjs`.
+
 ## Reglas
 
 - Nunca se suben al repositorio contraseñas, claves secretas ni datos de clientes.

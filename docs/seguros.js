@@ -1,17 +1,43 @@
 // Seguros: elegir cobertura, cotizar con todos juntos y qué hacer si chocaste.
-import { $, ruta, acciones, formularios, cambios, herramienta, nav, avisar, abrirHoja, cabeza, utiles, campo, opciones, misDatos, tomarDatos, eligeAuto, queAuto, aQuienes, elegidos, enviado, tildes, tildados, fecha, plegable, esc, icono, E, guardar } from './base.js';
+import { $, ruta, acciones, formularios, cambios, herramienta, nav, avisar, abrirHoja, cabeza, utiles, campo, opciones, misDatos, tomarDatos, eligeAuto, queAuto, aQuienes, elegidos, enviado, tildes, tildados, fecha, plegable, esc, icono, E, guardar, auto, miAuto } from './base.js';
 import { crearPedido, deRubro } from './datos.js';
 import { COBERTURAS, CUBRE, CHOQUE } from './saber.js';
-import { enlaceWa } from './util.js';
+import { enlaceWa, pesos } from './util.js';
+import { armarPedido, revisar, cotizar, parecida, USOS } from './sancor.js';
 
 const vuelta = ['servicio-seguros', 'Seguros'];
-export const H = [herramienta('choque', 'Tuve un choque', 'Qué hacer ahora, paso a paso', 'sirena', 'violeta', 'accidente siniestro denuncia chocaron emergencia'), herramienta('cotizar', 'Cotizá una vez, te responden todos', 'Comparás los precios acá', 'recibo', 'lila', 'seguro poliza precio cotizacion'), herramienta('coberturas', '¿Qué cobertura me conviene?', 'Cuatro preguntas y te decimos', 'escudo', 'menta', 'terceros completo todo riesgo responsabilidad civil franquicia granizo')];
+export const H = [herramienta('choque', 'Tuve un choque', 'Qué hacer ahora, paso a paso', 'sirena', 'violeta', 'accidente siniestro denuncia chocaron emergencia'), herramienta('cotizar', 'Cotizá una vez, te responden todos', 'Comparás los precios acá', 'recibo', 'lila', 'seguro poliza precio cotizacion'), herramienta('sancor', 'Precio al instante con Sancor', 'Cargás el auto y ves coberturas y precios', 'rayo', 'violeta', 'sancor seguro cotizacion online precio ya aseguradora'), herramienta('coberturas', '¿Qué cobertura me conviene?', 'Cuatro preguntas y te decimos', 'escudo', 'menta', 'terceros completo todo riesgo responsabilidad civil franquicia granizo')];
 
 // ── Cotizar ─────────────────────────────────────────────────────────────────
 let sugerida = 'tc';
 ruta('cotizar', 'servicios', (arg) => `${cabeza({ t: 'Cotizá tu seguro', p: 'Lo cargás una sola vez y te contestan todos los productores.', tono: 'lila', volver: vuelta })}<div class="ancho angosto"><form class="form" data-f="cotizar">${eligeAuto((arg || '').replace('-', ':'))}
-  ${opciones('Cobertura', 'cobertura', Object.values(COBERTURAS).map((c) => c.n), COBERTURAS[sugerida].n)}<a class="mas" href="#coberturas">¿No sabés cuál? Te ayudamos ${icono('sigue')}</a>${opciones('¿Para qué lo usás?', 'uso', ['Particular', 'Trabajo', 'Aplicaciones de viajes'], 'Particular')}${opciones('¿Dónde duerme?', 'duerme', ['En cochera', 'En la calle'], 'En cochera')}${opciones('Además', 'extra', ['Tiene GNC', 'Está prendado', 'Quiero granizo'], [], { varias: 1 })}${aQuienes(deRubro('seguros'))}${misDatos()}<button class="boton">Pedir cotizaciones</button></form></div>`);
+  ${opciones('Cobertura', 'cobertura', Object.values(COBERTURAS).map((c) => c.n), COBERTURAS[sugerida].n)}<a class="mas" href="#coberturas">¿No sabés cuál? Te ayudamos ${icono('sigue')}</a><a class="mas" href="#sancor${arg ? `-${arg}` : ''}">¿Querés ver un precio ya? Cotizá con Sancor ${icono('sigue')}</a>${opciones('¿Para qué lo usás?', 'uso', ['Particular', 'Trabajo', 'Aplicaciones de viajes'], 'Particular')}${opciones('¿Dónde duerme?', 'duerme', ['En cochera', 'En la calle'], 'En cochera')}${opciones('Además', 'extra', ['Tiene GNC', 'Está prendado', 'Quiero granizo'], [], { varias: 1 })}${aQuienes(deRubro('seguros'))}${misDatos()}<button class="boton">Pedir cotizaciones</button></form></div>`);
 formularios.cotizar = (d) => { const a = queAuto(d), para = a && elegidos(d); if (!a || !para.length || !tomarDatos(d)) return; enviado(crearPedido({ tipo: 'seguro', para, titulo: a.texto, auto: a.auto, vid: a.vid, datos: [['Cobertura', d.cobertura], ['Uso', d.uso], ['Duerme', d.duerme], ['Además', [].concat(d.extra || []).join(', ')]] }), 'Pedido enviado a los productores'); };
+
+// ── Precio al instante con Sancor ───────────────────────────────────────────
+// La página le pide la cotización a la función de Supabase y ella a Sancor. Sin las llaves, la función contesta
+// con precios de prueba y lo dice: la pantalla lo muestra bien grande.
+let deDonde = '';
+const vehiculo = (arg) => { const a = String(arg || ''), k = a.slice(0, 1), id = a.slice(2), x = k === 'v' ? auto(id) : k === 'm' ? miAuto(id) : null; return x ? { k, x } : null; };
+ruta('sancor', 'servicios', (arg) => { deDonde = arg || ''; const a = vehiculo(arg), v = a?.x || {}, gnc = /gnc/i.test(v.combustible || ''), cero = a?.k === 'v' && v.km === 0;
+  return `${cabeza({ t: 'Precio al instante', p: 'Cargás tu auto y Sancor Seguros te muestra coberturas y precios.', tono: 'violeta', volver: vuelta })}<div class="ancho angosto apila"><form class="form" data-f="sancor">
+  <div class="dos-c">${campo('Marca', 'marca', { v: v.marca, req: 1, ph: 'Fiat' })}${campo('Modelo', 'modelo', { v: v.modelo, req: 1, ph: 'Cronos' })}</div>
+  <div class="dos-c">${campo('Versión', 'version', { v: v.version, ph: 'Drive 1.3' })}${campo('Año', 'anio', { v: v.anio, req: 1, num: 1, tope: 4, ph: '2022' })}</div>
+  ${opciones('¿Para qué lo usás?', 'uso', USOS, 'particular')}${campo('Código postal', 'cp', { v: E.cp || '2550', req: 1, num: 1, tope: 4, ayuda: 'Donde duerme el auto. Bell Ville es 2550.' })}
+  ${opciones('Además', 'extra', [['gnc', 'Tiene GNC'], ['0km', 'Es 0 km']], [gnc && 'gnc', cero && '0km'].filter(Boolean), { varias: 1 })}
+  <p class="nota">Para cotizar no hace falta tu nombre ni tu teléfono.</p><button class="boton">Ver precios</button></form><div id="sancor-res" aria-live="polite"></div></div>`; });
+const precios = (r) => `${r.modo === 'prueba' ? `<div class="prueba"><b>Precios de prueba</b><p>${esc(r.aviso || 'Son inventados: todavía no están conectadas las llaves de Sancor.')} No los uses para decidir.</p></div>` : ''}
+  <h2 class="tit">${esc(r.aseguradora)}</h2><ul class="filas tarifa-l">${r.coberturas.map((c) => `<li><a href="#cotizar${deDonde ? `-${deDonde}` : ''}" data-a="sancor-sigue" data-k="${parecida(c.nombre)}"><span><b>${esc(c.nombre)}</b><small>${esc(c.detalle)}${c.suma_asegurada ? ` Asegurado por ${pesos(c.suma_asegurada)}.` : ''}${c.franquicia ? ` Franquicia: ${pesos(c.franquicia)}.` : ''}</small></span><em><b>${pesos(c.premio_mensual)}</b><small>por mes</small></em></a></li>`).join('')}</ul>
+  <p class="nota">Tocá una para pedírsela a un productor: él te confirma el precio y hace la póliza.</p>`;
+formularios.sancor = async (d, f, boton) => {
+  const p = armarPedido(d, vehiculo(deDonde)?.k === 'v' ? vehiculo(deDonde).x : null), mal = revisar(p), res = $('#sancor-res');
+  if (mal) return avisar(mal, true);
+  E.cp = p.cp; guardar(); if (boton) boton.disabled = true; res.innerHTML = '<p class="nota">Cotizando con Sancor…</p>';
+  const r = await cotizar(p); if (boton) boton.disabled = false;
+  res.innerHTML = r.error ? `<div class="vacio"><p>${esc(r.error)}</p><a class="boton" href="#cotizar${deDonde ? `-${deDonde}` : ''}">Pedir a los productores</a></div>` : precios(r);
+  res.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+};
+acciones['sancor-sigue'] = (b, { k }) => { sugerida = k; }; // el enlace ya lleva a «Cotizá tu seguro» con esa cobertura elegida
 
 // ── Qué cobertura ───────────────────────────────────────────────────────────
 const Q = { anio: 'Entre 2015 y 2021', repone: 'No', uso: 'Todos los días', prenda: 'No' };

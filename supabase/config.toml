@@ -1,0 +1,6 @@
+# Configuración mínima de Supabase para POTE (proyecto «pote»).
+project_id = "mrztnswkhpsuowlxvxge"
+
+# Los compradores cotizan sin cuenta, así que la función no pide sesión. El freno contra abusos está adentro.
+[functions.sancor-cotizar]
+verify_jwt = false
