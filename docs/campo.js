@@ -3,7 +3,7 @@
 import { ruta, acciones, nav, avisar, cabeza, falta, filas, redondo, herramienta, esc, num, icono } from './base.js';
 import { plural } from './util.js';
 
-if (!document.querySelector('link[data-campo]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="campo.css?v=1" data-campo>');
+if (!document.querySelector('link[data-campo]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="campo.css?v=2" data-campo>');
 
 // ── Datos inventados ───────────────────────────────────────────────────────
 const CONCESIONARIOS = [

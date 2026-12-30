@@ -19,3 +19,6 @@
 .cm .filas button>span:nth-child(2){flex:1}
 .cm .filas button>.ic{color:var(--suave)}
 .cm-cortes .tajo .logo{height:70%;top:6%}
+.cm .comprar>.tit{padding:14px 16px 8px;margin:0}
+.cm-ficha .foto{margin-inline:0}
+.cm-dibujo svg{background:none!important;border-radius:0!important;width:72%!important;height:auto!important;position:static!important}
