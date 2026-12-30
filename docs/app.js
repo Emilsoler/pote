@@ -127,7 +127,9 @@ if (hot?.ready) hot.ready(arranca); else arranca(hot?.data);
 
 // Colores del logo: el tono más fuerte que tenga (rojo, azul, verde…) y si el dibujo es claro u oscuro.
 // Logo claro → fondo oscuro con ese tono; logo oscuro → fondo claro con ese tono. Siempre con una franja tipo carrera.
-function paleta(d, claro) {
+// Emi: a algunas agencias de colores parecidos se les da vuelta la paleta (predomina el color del logo y las franjas van oscuras)
+const INVERTIDAS = new Set(['albuixech', 'rovira']);
+function paleta(d, claro, invertir) {
   const cubos = Array.from({ length: 24 }, () => ({ n: 0, h: 0, s: 0 }));
   for (let k = 0; k < d.length; k += 4) {
     if (d[k + 3] < 120) continue; const r = d[k] / 255, g = d[k + 1] / 255, b = d[k + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn, l = (mx + mn) / 2;
@@ -138,6 +140,10 @@ function paleta(d, claro) {
   const m = cubos.reduce((a, q) => (q.n > a.n ? q : a)), hay = m.n > 6, h = hay ? Math.round(m.h / m.n) : 250, s = hay ? Math.min(85, Math.round((m.s / m.n) * 100)) : 8;
   const franja = `linear-gradient(162deg,transparent 58%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .55) 58% 63%,transparent 63% 66%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .3) 66% 68%,transparent 68%)`;
   const grupo = claro ? 'o' + (hay ? Math.round(h / 60) % 6 : 'g') : 'c';
+  if (claro && invertir && hay) {
+    const oscura = `linear-gradient(162deg,transparent 58%,hsl(${h} 30% 7% / .7) 58% 63%,transparent 63% 66%,hsl(${h} 30% 7% / .45) 66% 68%,transparent 68%)`;
+    return { grupo: 'i' + Math.round(h / 60) % 6, fondo: `${oscura},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${s}% 47%),hsl(${h} ${Math.round(s * 0.9)}% 31%) 80%)`, texto: '#fff' };
+  }
   return claro
     ? { grupo, fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.75)}% 26%),hsl(${h} ${Math.round(s * 0.5)}% 9%) 75%)`, texto: '#fff' }
     : { grupo, fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.9)}% 95%),hsl(${h} ${Math.round(s * 0.7)}% 80%) 80%)`, texto: '#1d1530' };
@@ -163,7 +169,7 @@ document.addEventListener('load', (e) => {
     { // Logos alargados: se giran en 3D hacia adentro del recuadro (como un cartel que se aleja), así entran enteros
       const r = i.naturalWidth / i.naturalHeight, g = 0; // Emi: todos los logos derechos, como MEYER y VITTURA (sin giro 3D)
       i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.style.setProperty('--tan', Math.tan(g * Math.PI / 180).toFixed(2)); i.classList.toggle('girado', g > 0); i.classList.remove('ancho'); } // Emi: todos como MEYER y VITTURA, aunque se corten
-    const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); t.dataset.grupo = p.grupo; mezclar(t.parentElement); }
+    const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro, INVERTIDAS.has((t.getAttribute('href') || '').replace('#agencia-', ''))); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); t.dataset.grupo = p.grupo; mezclar(t.parentElement); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
 
