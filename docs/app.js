@@ -136,9 +136,19 @@ function paleta(d, claro) {
   }
   const m = cubos.reduce((a, q) => (q.n > a.n ? q : a)), hay = m.n > 6, h = hay ? Math.round(m.h / m.n) : 250, s = hay ? Math.min(85, Math.round((m.s / m.n) * 100)) : 8;
   const franja = `linear-gradient(162deg,transparent 58%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .55) 58% 63%,transparent 63% 66%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .3) 66% 68%,transparent 68%)`;
+  const grupo = claro ? 'o' + (hay ? Math.round(h / 60) % 6 : 'g') : 'c';
   return claro
-    ? { fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.75)}% 26%),hsl(${h} ${Math.round(s * 0.5)}% 9%) 75%)`, texto: '#fff' }
-    : { fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.9)}% 95%),hsl(${h} ${Math.round(s * 0.7)}% 80%) 80%)`, texto: '#1d1530' };
+    ? { grupo, fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.75)}% 26%),hsl(${h} ${Math.round(s * 0.5)}% 9%) 75%)`, texto: '#fff' }
+    : { grupo, fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.9)}% 95%),hsl(${h} ${Math.round(s * 0.7)}% 80%) 80%)`, texto: '#1d1530' };
+}
+
+// Cuando ya se conocen los colores de todos los recuadros, los reordena para que no queden juntos dos del mismo color
+function mezclar(fila) {
+  if (!fila || fila.dataset.mezclada) return; const l = [...fila.children]; if (l.some((t) => !t.dataset.grupo)) return; fila.dataset.mezclada = 1;
+  const g = {}; for (const t of l) (g[t.dataset.grupo] ||= []).push(t);
+  const orden = []; let ult = '';
+  while (orden.length < l.length) { const k = Object.keys(g).filter((x) => g[x].length).sort((a, b) => (a === ult) - (b === ult) || g[b].length - g[a].length)[0]; orden.push(g[k].shift()); ult = k; }
+  if (orden.every((t, i) => t === l[i])) return; fila.append(...orden);
 }
 
 // Placa del logo en el panel: si el logo es claro (letras blancas), la placa va oscura.
@@ -151,8 +161,8 @@ document.addEventListener('load', (e) => {
     const claro = n > 0 && (s / n > 150 || bl / n >= 0.25); // logo claro (o con mucho blanco): va sobre fondo oscuro i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
     { // Logos alargados: se giran en 3D hacia adentro del recuadro (como un cartel que se aleja), así entran enteros
       const r = i.naturalWidth / i.naturalHeight, g = 0; // Emi: todos los logos derechos, como MEYER y VITTURA (sin giro 3D)
-      i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.style.setProperty('--tan', Math.tan(g * Math.PI / 180).toFixed(2)); i.classList.toggle('girado', g > 0); i.classList.toggle('ancho', r >= 1.9); }
-    const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); }
+      i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.style.setProperty('--tan', Math.tan(g * Math.PI / 180).toFixed(2)); i.classList.toggle('girado', g > 0); i.classList.remove('ancho'); } // Emi: todos como MEYER y VITTURA, aunque se corten
+    const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); t.dataset.grupo = p.grupo; mezclar(t.parentElement); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
 
