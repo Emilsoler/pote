@@ -361,3 +361,4 @@ img.logo{display:block;background:none}
 /* 8 agencias: dos filas de 4, así cada logo tiene lugar y se corta apenas en los bordes */
 @media (min-width:760px){.varias .tajos{--s:60px;height:230px}.varias .tajos+.tajos{margin-top:8px}}
 .varias .tajo img.logo{top:-2%!important;height:84%!important}
+.placa img{background:none!important;border-radius:0}
