@@ -2,7 +2,9 @@
 // borrosos por la velocidad, y frenan de a uno hasta quedar quietos como siempre.
 // Quien pidió "reducir movimiento" en el teléfono no ve nada de esto.
 const quieto = matchMedia('(prefers-reduced-motion:reduce)');
-const yaGiro = new Set(); // una sola vez por visita: 'autos' y 'campo' por separado
+const yaGiro = new Set();
+const anotar = (m) => { if (!/[?&]lento\b/.test(location.search)) return; let p = document.getElementById('r-log'); if (!p) { p = document.createElement('pre'); p.id = 'r-log'; p.style.cssText = 'position:fixed;left:0;bottom:70px;z-index:99;background:#000c;color:#0f0;font:10px monospace;margin:0;padding:3px;max-width:100%;white-space:pre-wrap'; document.body.append(p); } p.textContent += m + '\n'; };
+anotar('rodillos cargado, quieto=' + quieto.matches); // una sola vez por visita: 'autos' y 'campo' por separado
 const NS = 'http://www.w3.org/2000/svg';
 const lento = /[?&]lento\b/.test(location.search) ? 6 : 1; // solo para revisar: ?lento lo pasa en cámara lenta
 
@@ -63,12 +65,12 @@ function rodar(fila) {
   const todos = [...fila.querySelectorAll(':scope>.tajo')], r = fila.getBoundingClientRect();
   const vistos = todos.filter((t) => { const q = t.getBoundingClientRect(); return q.right > r.left + 8 && q.left < r.right - 8; });
   let quedan = vistos.length; const fin = () => { if (--quedan <= 0) fila.classList.remove('rodando'); };
-  fila.classList.add('rodando');
+  fila.classList.add('rodando'); anotar('gira ' + vistos.length + ' listo=' + !!fila.dataset.mezclada);
   vistos.forEach((t, i) => girar(t, todos.filter((o) => o !== t), i, fin));
 }
 
 function preparar(fila, cual) {
-  yaGiro.add(cual);
+  yaGiro.add(cual); anotar('fila ' + cual + ' con ' + fila.children.length);
   for (const im of fila.querySelectorAll('img[loading="lazy"]')) im.loading = 'eager'; // así los colores y el orden quedan listos antes de girar
   const t0 = performance.now(), listo = () => fila.dataset.mezclada || [...fila.children].every((t) => t.dataset.grupo || !t.querySelector('img'));
   let visto = false;
