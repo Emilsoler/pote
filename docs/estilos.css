@@ -374,3 +374,5 @@ img.logo{display:block;background:none}
   .cortes.finos .tajo:first-child,.cortes.finos .tajo:last-child{flex:0 0 140px}
   .cortes.finos .tajo img.logo.parado{--rot:-84deg}
 }
+.cortes.finos .tajo img.logo{width:104cqw!important;height:56cqh!important;top:44%!important}
+.cortes.finos .tajo img.logo.parado{width:72cqh!important;height:112cqw!important;top:43%!important}
