@@ -6,7 +6,7 @@ const yaGiro = new Set();
 const anotar = (m) => { if (!/[?&]lento\b/.test(location.search)) return; let p = document.getElementById('r-log'); if (!p) { p = document.createElement('pre'); p.id = 'r-log'; p.style.cssText = 'position:fixed;left:0;bottom:70px;z-index:99;background:#000c;color:#0f0;font:10px monospace;margin:0;padding:3px;max-width:100%;white-space:pre-wrap'; document.body.append(p); } p.textContent += m + '\n'; };
 anotar('rodillos cargado, quieto=' + quieto.matches); // una sola vez por visita: 'autos' y 'campo' por separado
 const NS = 'http://www.w3.org/2000/svg';
-const lento = /[?&]lento\b/.test(location.search) ? 6 : 1; // solo para revisar: ?lento lo pasa en cámara lenta
+const lento = /[?&]lento\b/.test(location.search) ? +(location.search.match(/lento=(\d+)/) || [0, 6])[1] : 1; // solo para revisar: ?lento lo pasa en cámara lenta
 
 document.head.insertAdjacentHTML('beforeend', `<style data-rodillos>
 .r-ventana{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
@@ -52,7 +52,7 @@ function girar(t, otros, i, alFin) {
     if (!t.isConnected) { f.remove(); return; }
     const s = Math.min(1, (ahora - t0) / T), corte = 0.84;
     const x = s < corte ? (D + pasa) * (1 - (1 - s / corte) ** 3) : D + pasa * (0.5 + 0.5 * Math.cos(Math.PI * (s - corte) / (1 - corte)));
-    const vel = Math.abs(x - antes) / Math.max(1, ahora - ta); antes = x; ta = ahora; // píxeles por milésima
+    const vel = Math.abs(x - antes) / Math.max(1, ahora - ta) * lento; antes = x; ta = ahora; // píxeles por milésima
     tira.style.transform = `translate3d(0,${pos(x).toFixed(1)}px,0)`; b.setAttribute('stdDeviation', `0 ${Math.min(16, vel * 2.6).toFixed(1)}`);
     if (s < 1) { requestAnimationFrame(paso); return; }
     v.remove(); f.remove(); t.classList.remove('girando'); alFin();
