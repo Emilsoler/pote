@@ -320,7 +320,8 @@ body:not(.quieta) .cab{view-transition-name:cab}body:not(.quieta) .menu{view-tra
 
 @media(min-width:760px){.puertas.dos{grid-template-columns:1fr 1fr}.puertas.dos .puerta{min-height:92px;clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}.puertas.dos .puerta:last-child{grid-column:auto;flex-direction:column;align-items:stretch;justify-content:space-between;clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}.puertas.sueltas{border-radius:20px}}
 .volver-c{display:flex;gap:9px;align-items:center;justify-content:center;width:100%}
-/* Logos reales de las agencias (imágenes cuadradas, recortadas en círculo) */
-img.logo{display:block;object-fit:cover;border-radius:50%;overflow:hidden!important;background:#fff}
-.av img.logo{width:100%;height:100%}
-.tajo img.logo{padding:0;height:58%!important;top:12%!important;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+/* Logos reales de las agencias: el dibujo solo, sin fondo, llenando el corte (y un poco cortado por los bordes) */
+img.logo{display:block;background:none}
+.av img.logo{width:100%;height:100%;object-fit:contain;padding:12%;background:#fff;border-radius:50%}
+.tajo img.logo{object-fit:contain;aspect-ratio:auto;left:-14%!important;top:-6%!important;width:128%!important;height:96%!important;transform:none!important;filter:drop-shadow(0 3px 10px rgb(0 0 0/.25))}
+.tajo.va img.logo,.tajo:focus-visible img.logo{transform:scale(1.08)!important}
