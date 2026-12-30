@@ -6,6 +6,7 @@ import { gomaDe, gomaHtml } from './gomeria.js';
 import { rindeDe } from './viaje.js';
 import { enlaceWa } from './util.js';
 import { plural } from './util.js';
+import { regalos } from './comercio.js';
 
 herramienta('mi-auto', 'Mi auto', 'Vencimientos, services e historial', 'auto', 'pino', 'combustible nafta consumo gastos recordatorio vencimiento seguro itv patente carnet kilometros garage');
 const FECHAS = [['seguro', 'Seguro', 'seguros', 'lila', (a) => `cotizar-m-${a.id}`, 'Cotizar'], ['itv', 'Revisión técnica (ITV)', 'listo', 'pino', () => 'presupuesto-mecanica', 'Revisarlo antes'], ['patente', 'Patente', 'recibo', 'noche', () => 'tramite-patente', 'Consultar'], ['carnet', 'Carnet de conducir', 'sello', 'violeta']];
@@ -59,7 +60,7 @@ ruta('mi-auto', 'mi-auto', (id) => {
     <h2 class="tit">Lo que viene</h2>${l.length ? `<ul class="viene">${l.map((x) => `<li class="${color(x.n)}">${redondo(x.ic, x.tono)}<span><b>${x.t}</b><small>${x.txt}</small></span><div>${x.h ? `<a class="chip" href="#${x.h}">${x.b}</a>` : ''}${x.k ? `<button class="chip" data-a="hecho" data-k="${x.k}">Ya lo hice</button>` : x.goma ? `<button class="chip" data-a="goma" data-id="${a.id}">Ya las cambié</button>` : x.n > 0 ? alCalendario(`Vence: ${x.t} (${a.marca} ${a.modelo})`, x.dia) : ''}</div></li>`).join('')}</ul>` : '<p class="nota">Cargá las fechas y aparecen acá, ordenadas por urgencia.</p>'}
     ${sin.length ? `<details class="pliega"><summary>${icono('service')}<span>¿Cuándo hiciste esto por última vez?</span>${icono('baja', 'fl')}</summary><div class="dentro"><ul class="filas">${sin.map(([k, t]) => `<li><button data-a="hecho" data-k="${k}"><span><b>${t}</b></span><em>Cargar</em></button></li>`).join('')}</ul></div></details>` : ''}
     <div class="tipos con-aire"><a class="chip" href="#cargar-auto-${a.id}">${icono('editar')} Datos y fechas</a><a class="chip" href="#cargar-auto">${icono('mas')} Sumar otro auto</a><a class="chip" href="#usado">${icono('usado')} ¿Cuánto me dan por él?</a><a class="chip" href="#viaje">${icono('ruta')} Salir a la ruta</a></div>
-    ${gomaHtml(a)}
+    ${regalos()}${gomaHtml(a)}
     ${combustible(a)}
     <div class="cuenta"><h2 class="tit">Historial y gastos</h2><button data-a="anotar">Anotar algo</button></div>${g ? `<p class="gasto">En ${an} llevás gastados <b>${pesos(g)}</b></p>` : ''}
     ${grafico(a)}${a.historial.length ? `<ol class="historial">${a.historial.map((h, i) => `<li><time>${fecha(h.dia, { day: '2-digit', month: '2-digit', year: '2-digit' })}</time><span><b>${esc(h.que)}</b><small>${[h.donde && esc(h.donde), h.km && `${num(h.km)} km`, h.monto && pesos(h.monto)].filter(Boolean).join(' · ')}</small></span><button data-a="borra-historial" data-i="${i}" aria-label="Borrar ${esc(h.que)}">${icono('borrar')}</button></li>`).join('')}</ol><a class="franja pino-c" href="#informe-${a.id}">${icono('imprime')}<span><b>Informe para venderlo</b><small>Todo el historial en una página, para mandar</small></span>${icono('sigue')}</a>` : '<p class="nota">Cada turno, seguro o trámite que termines en POTE se anota solo.</p>'}</div>`;

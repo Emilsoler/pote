@@ -1,0 +1,55 @@
+/* El lado del comercio (comercio.js). Aparte de estilos.css para no pisar otros cambios. */
+.hoy-c{padding-top:6px}
+.saludo-c{font-size:18px;line-height:1.35;margin:18px 0 4px}
+.tit .inv{font:500 12px/1 Texto,sans-serif;color:var(--suave);background:#E4DED3;border-radius:99px;padding:4px 8px;vertical-align:middle;margin-left:6px}
+.semana-c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.semana-c>div{background:var(--claro);border:1px solid var(--linea);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.semana-c dd{margin:0;font:900 32px/1 Display,sans-serif;letter-spacing:-.04em;color:var(--violeta)}
+.semana-c dt{font-size:13px;line-height:1.3;color:var(--suave)}
+.tarjeta-c{background:var(--claro);border:1px solid var(--linea);border-radius:16px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tarjeta-c.suave{background:#E5DDF2;border-color:#D6CBEA}
+.tarjeta-c h3{margin:0;font:700 17px/1.3 Texto,sans-serif}
+.tarjeta-c p{margin:0;line-height:1.45}
+.tabla-c{width:100%;overflow-x:auto}
+.tabla-c table{width:100%;border-collapse:collapse;font-size:14px}
+.tabla-c th,.tabla-c td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.tabla-c thead th{font-size:12px;color:var(--suave);font-weight:600}
+.tabla-c tbody th{font-weight:600;white-space:normal}
+.tabla-c .bien{color:var(--pino);font-weight:700}
+.tabla-c .solo{color:var(--suave)}
+.falta-c{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#5C3A10;background:#FBEFD6;border-radius:10px;padding:9px 11px}
+.falta-c svg{flex:none;width:18px;height:18px}
+.buscado{list-style:none;margin:0;padding:0;width:100%}
+.buscado li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.buscado small{color:var(--suave);white-space:nowrap}
+.serv-c{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:end}
+.serv-c .campo>span:empty{display:none}
+.fila-c{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;width:100%}
+.fila-c em{font-style:normal;white-space:nowrap}.fila-c em small{color:var(--suave)}
+.intro-c{font-size:16px;line-height:1.5;margin:18px 0 6px;max-width:640px}
+.sub-c{font:700 15px/1.3 Texto,sans-serif;margin:18px 0 8px}
+.regalo-c{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#E5DDF2,#DAEEDD);color:var(--tinta);border-radius:16px;padding:14px 16px;margin:14px 0}
+.regalo-c>svg{flex:none;width:30px;height:30px;color:var(--violeta)}
+.regalo-c span{display:flex;flex-direction:column;gap:3px}
+.regalo-c b{font:800 17px/1.25 Texto,sans-serif}
+.regalo-c small{font-size:13px;color:var(--suave)}
+.plan-i{font-style:normal;font-size:11px;font-weight:700;background:var(--violeta);color:#fff;border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.privado-c{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--suave);margin:16px 0 30px;max-width:640px}
+.privado-c svg{flex:none;width:20px;height:20px;color:var(--pino)}
+.planes-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.plan-c{background:var(--claro);border:1.5px solid var(--linea);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.plan-c.va{border-color:var(--violeta);box-shadow:0 0 0 3px #E5DDF2}
+.plan-c.fuerte{background:var(--tinta);color:var(--hueso);border-color:var(--tinta)}
+.plan-c.fuerte .precio-c small,.plan-c.fuerte li{color:#D9D2E6}
+.plan-c.fuerte .boton.linea{color:var(--hueso);border-color:var(--hueso)}
+.plan-c h3{margin:0;font:800 19px/1.2 Texto,sans-serif}
+.precio-c{margin:0}.precio-c b{font:900 30px/1 Display,sans-serif;letter-spacing:-.04em}.precio-c small{color:var(--suave)}
+.plan-c ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1}
+.plan-c li{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.35}
+.plan-c li svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--menta)}
+.elegido-c{margin:0;font-weight:700;color:var(--violeta)}.plan-c.fuerte .elegido-c{color:var(--menta)}
+@media (max-width:560px){
+  .semana-c{grid-template-columns:1fr 1fr 1fr;gap:6px}.semana-c>div{padding:10px 8px}.semana-c dd{font-size:26px}.semana-c dt{font-size:12px}
+  .serv-c{grid-template-columns:1fr 118px}
+  .solapas>*{font-size:13px;padding:4px 2px}
+}
