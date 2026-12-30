@@ -155,3 +155,6 @@ document.addEventListener('load', (e) => {
     const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
+
+// Solo para revisar el diseño: ?depurar muestra las medidas de los logos de la portada
+if (location.search.includes('depurar')) setTimeout(() => { const p = document.createElement('pre'); p.style.cssText = 'position:fixed;inset:auto 0 0 0;z-index:99;background:#000;color:#0f0;font:11px monospace;max-height:40vh;overflow:auto;padding:6px'; p.textContent = [...document.querySelectorAll('.tajo img.logo')].map((i) => { const c = getComputedStyle(i), t = i.closest('.tajo').getBoundingClientRect(), r = i.getBoundingClientRect(); return `${i.closest('.tajo').dataset.ag?.slice(0, 6)} tajo ${t.width | 0}x${t.height | 0} img ${c.width} x ${c.height} giro ${i.style.getPropertyValue('--giro')} visto ${r.width | 0}x${r.height | 0} tf ${c.transform.slice(0, 60)}`; }).join('\n'); document.body.append(p); }, 3500);
