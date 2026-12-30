@@ -358,3 +358,6 @@ img.logo{display:block;background:none}
 .tajo img.logo{left:-6%!important;top:-4%!important;width:112%!important;height:92%!important;filter:drop-shadow(0 0 1.5px rgb(255 255 255/.95)) drop-shadow(0 0 9px rgb(255 255 255/.55)) drop-shadow(0 4px 10px rgb(0 0 0/.18))}
 .tajo img.logo.claro{filter:drop-shadow(0 0 1.5px rgb(20 10 40/.9)) drop-shadow(0 0 9px rgb(20 10 40/.5)) drop-shadow(0 4px 10px rgb(0 0 0/.25))}
 @media (min-width:760px){.vitrina{width:min(310px,30%);right:max(28px,5vw)}.perfil-c:has(.vitrina) .ancho{min-height:310px}}
+/* 8 agencias: dos filas de 4, así cada logo tiene lugar y se corta apenas en los bordes */
+@media (min-width:760px){.varias .tajos{--s:60px;height:230px}.varias .tajos+.tajos{margin-top:8px}}
+.varias .tajo img.logo{top:-2%!important;height:84%!important}

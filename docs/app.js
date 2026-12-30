@@ -22,7 +22,7 @@ let actual = null, fondo = null, tocada = null, bloque = null, dentro = false, v
 /** Los cortes en diagonal: el logo de cada agencia, enorme, recortado por las líneas, con su nombre al pie. En el teléfono van de a cuatro por fila; en la computadora, hasta ocho. */
 const pc = matchMedia('(min-width:760px)');
 function tajos() {
-  const l = D.agencias.filter((a) => a.autos.length), filas = Math.ceil(l.length / (pc.matches ? 8 : 4)), porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
+  const l = D.agencias.filter((a) => a.autos.length), filas = Math.ceil(l.length / 4), porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
   return `<div class="cortes${filas > 1 ? ' varias' : l.length > 5 ? ' finos' : ''}">${Array.from({ length: filas }, (_, f) => `<div class="tajos">${l.slice(f * porFila, (f + 1) * porFila).map(corte).join('')}</div>`).join('')}</div>`;
 }
 pc.addEventListener('change', () => { if (fondo === '') nav.repintar(); });
