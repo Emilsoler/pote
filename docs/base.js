@@ -32,7 +32,7 @@ const LOGOS = {
   'el-molino-usados': '<path d="M50 50V2c22 0 30 14 30 26zM50 50h48c0 22-14 30-26 30zM50 50v48c-22 0-30-14-30-26zM50 50H2c0-22 14-30 26-30z" fill="currentColor"/><circle cx="50" cy="50" r="8" fill="var(--hueco,var(--f))"/>',
   'norte-automoviles': '<path d="M50 0 92 96 50 74 8 96z" fill="currentColor"/><path d="M50 24v50l26 13z" fill="var(--hueco,var(--f))"/>',
 };
-export const logo = (a) => (a.logo ? `<img class="logo imagen" src="${esc(a.logo)}" alt="" loading="lazy">` : LOGOS[a.slug] ? `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true">${LOGOS[a.slug]}</svg>` : null);
+export const logo = (a) => (a.logo ? `<img class="logo imagen" src="${esc(a.logo)}" alt="" loading="lazy" data-tono-logo>` : LOGOS[a.slug] ? `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true">${LOGOS[a.slug]}</svg>` : null);
 /** En los cortes, quien no tiene logo va con su inicial gigante. */
 export const logoGrande = (a) => logo(a) || `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="86" text-anchor="middle" fill="currentColor" font-family="Display" font-weight="900" font-size="112">${esc(a.nombre[0])}</text></svg>`;
 export const av = (a, clase = '') => `<span class="av ${a.tono} ${clase}" aria-hidden="true">${logo(a) || esc(a.sigla)}</span>`;

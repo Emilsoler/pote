@@ -131,6 +131,6 @@ document.addEventListener('load', (e) => {
     const c = document.createElement('canvas'), w = (c.width = 60), h = (c.height = Math.max(8, Math.round(60 * i.naturalHeight / i.naturalWidth || 30))), x = c.getContext('2d');
     x.drawImage(i, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let s = 0, n = 0;
     for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 3; n++; }
-    i.closest('.placa')?.classList.toggle('oscura', n > 0 && s / n > 150);
+    const claro = n > 0 && s / n > 150; i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
