@@ -41,7 +41,7 @@
 .plan-c.va{border-color:var(--violeta);box-shadow:0 0 0 3px #E5DDF2}
 .plan-c.fuerte{background:var(--tinta);color:var(--hueso);border-color:var(--tinta)}
 .plan-c.fuerte .precio-c small,.plan-c.fuerte li{color:#D9D2E6}
-.plan-c.fuerte .boton.linea{color:var(--hueso);border-color:var(--hueso)}
+.plan-c.fuerte .boton.linea{color:var(--hueso);border:1.5px solid var(--hueso);background:transparent}
 .plan-c h3{margin:0;font:800 19px/1.2 Texto,sans-serif}
 .precio-c{margin:0}.precio-c b{font:900 30px/1 Display,sans-serif;letter-spacing:-.04em}.precio-c small{color:var(--suave)}
 .plan-c ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1}
