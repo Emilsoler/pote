@@ -19,9 +19,15 @@
   v.style.cssText = 'width:100%;height:100%;object-fit:' + (vertical ? 'cover' : 'contain') + ';background:#e3e6e9';
   capa.appendChild(v);
 
+  // Mientras se ve la intro, la portada queda oculta, así los logos que giran arrancan recién cuando termina.
+  var ocultar = document.createElement('style');
+  ocultar.textContent = '#pagina{display:none!important}';
+  document.head.appendChild(ocultar);
+
   var cerrado = false;
   function cerrar() {
     if (cerrado) return; cerrado = true;
+    ocultar.remove();
     capa.style.opacity = '0';
     setTimeout(function () { capa.remove(); }, 400);
   }
