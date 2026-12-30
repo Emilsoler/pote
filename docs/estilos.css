@@ -401,9 +401,9 @@ img.logo{display:block;background:none}
 .perfil-c .ancho>h1:first-child{padding-top:16px}
 .dos-col>.calc{align-self:start}
 /* 30/12 (Emi): en la portada los logos de las agencias se ven enteros, sin recortar, dentro de cada franja. Las líneas y los colores quedan igual. */
-.cortes .tajo:nth-child(n) .logo.imagen{width:calc(100% - var(--s) - 12px);height:46%;aspect-ratio:auto;top:20%;left:50%;object-fit:contain}
-.cortes .tajo:nth-child(n):first-child .logo.imagen{left:calc(50% - var(--s)/4)}
-.cortes .tajo:nth-child(n):last-child .logo.imagen{left:calc(50% + var(--s)/4)}
+.cortes.finos .tajo img.logo{width:calc(100cqw - var(--s) - 14px)!important;height:40cqh!important;object-fit:contain!important;left:50%!important}
+.cortes.finos .tajo:first-child img.logo{left:calc(50% - var(--s) * .22)!important}
+.cortes.finos .tajo:last-child img.logo{left:calc(50% + var(--s) * .28)!important}
 /* 30/12 (Emi): el borde de los campos para escribir, más marcado para que se vea dónde se escribe, también al sol. */
 .busca input,.campo input,.campo select,.campo textarea,.escribe input,.p-busca{border-color:#968D80}
 .p-busca:focus-within{border-color:var(--violeta)}
