@@ -22,7 +22,7 @@ let actual = null, fondo = null, tocada = null, bloque = null, dentro = false, v
 /** Los cortes en diagonal: el logo de cada agencia, enorme, recortado por las líneas, con su nombre al pie. En el teléfono van de a cuatro por fila; en la computadora, hasta ocho. */
 const pc = matchMedia('(min-width:760px)');
 function tajos() {
-  const l = D.agencias.filter((a) => a.autos.length), filas = Math.ceil(l.length / 4), porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
+  const l = D.agencias.filter((a) => a.autos.length), filas = 1, porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
   return `<div class="cortes${filas > 1 ? ' varias' : l.length > 5 ? ' finos' : ''}">${Array.from({ length: filas }, (_, f) => `<div class="tajos">${l.slice(f * porFila, (f + 1) * porFila).map(corte).join('')}</div>`).join('')}</div>`;
 }
 pc.addEventListener('change', () => { if (fondo === '') nav.repintar(); });
@@ -124,13 +124,32 @@ const arranca = (d) => { navegar(); if (d?.ruta === leer()) for (const [i, x] of
 hot?.snapshot?.(() => ({ ruta: leer(), campos: campos() }));
 if (hot?.ready) hot.ready(arranca); else arranca(hot?.data);
 
+// Colores del logo: el tono más fuerte que tenga (rojo, azul, verde…) y si el dibujo es claro u oscuro.
+// Logo claro → fondo oscuro con ese tono; logo oscuro → fondo claro con ese tono. Siempre con una franja tipo carrera.
+function paleta(d, claro) {
+  const cubos = Array.from({ length: 24 }, () => ({ n: 0, h: 0, s: 0 }));
+  for (let k = 0; k < d.length; k += 4) {
+    if (d[k + 3] < 120) continue; const r = d[k] / 255, g = d[k + 1] / 255, b = d[k + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn, l = (mx + mn) / 2;
+    const sat = c === 0 ? 0 : c / (1 - Math.abs(2 * l - 1)); if (sat < 0.35 || l < 0.12 || l > 0.92) continue;
+    let h = c === 0 ? 0 : mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; h = (h * 60 + 360) % 360;
+    const q = cubos[Math.floor(h / 15)]; q.n++; q.h += h; q.s += sat;
+  }
+  const m = cubos.reduce((a, q) => (q.n > a.n ? q : a)), hay = m.n > 6, h = hay ? Math.round(m.h / m.n) : 250, s = hay ? Math.min(85, Math.round((m.s / m.n) * 100)) : 8;
+  const franja = `linear-gradient(162deg,transparent 58%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .55) 58% 63%,transparent 63% 66%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .3) 66% 68%,transparent 68%)`;
+  return claro
+    ? { fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.75)}% 26%),hsl(${h} ${Math.round(s * 0.5)}% 9%) 75%)`, texto: '#fff' }
+    : { fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.9)}% 95%),hsl(${h} ${Math.round(s * 0.7)}% 80%) 80%)`, texto: '#1d1530' };
+}
+
 // Placa del logo en el panel: si el logo es claro (letras blancas), la placa va oscura.
 document.addEventListener('load', (e) => {
   const i = e.target; if (!(i instanceof HTMLImageElement) || !i.hasAttribute('data-tono-logo')) return;
   try {
-    const c = document.createElement('canvas'), w = (c.width = 60), h = (c.height = Math.max(8, Math.round(60 * i.naturalHeight / i.naturalWidth || 30))), x = c.getContext('2d');
+    const c = document.createElement('canvas'), w = (c.width = 120), h = (c.height = Math.max(12, Math.round(120 * i.naturalHeight / i.naturalWidth || 30))), x = c.getContext('2d');
     x.drawImage(i, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let s = 0, n = 0;
-    for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 3; n++; }
-    const claro = n > 0 && s / n > 150; i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
+    let bl = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 3; n++; if (Math.min(d[k], d[k + 1], d[k + 2]) > 200) bl++; }
+    const claro = n > 0 && (s / n > 150 || bl / n >= 0.25); // logo claro (o con mucho blanco): va sobre fondo oscuro i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
+    i.classList.toggle('parado', i.naturalWidth / i.naturalHeight > 1.9);
+    const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);

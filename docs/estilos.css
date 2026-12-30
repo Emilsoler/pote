@@ -323,8 +323,6 @@ body:not(.quieta) .cab{view-transition-name:cab}body:not(.quieta) .menu{view-tra
 /* Logos reales de las agencias: el dibujo solo, sin fondo, llenando el corte (y un poco cortado por los bordes) */
 img.logo{display:block;background:none}
 .av img.logo{width:100%;height:100%;object-fit:contain;padding:12%;background:#fff;border-radius:50%}
-.tajo img.logo{object-fit:contain;aspect-ratio:auto;left:-14%!important;top:-6%!important;width:128%!important;height:96%!important;transform:none!important;filter:drop-shadow(0 3px 10px rgb(0 0 0/.25))}
-.tajo.va img.logo,.tajo:focus-visible img.logo{transform:scale(1.08)!important}
 
 /* Panel de la agencia: el logo en una placa de vidriera, inclinada en 3D, con grosor, brillo que pasa y sombra en el piso */
 .perfil-c .ancho{position:relative}
@@ -354,11 +352,25 @@ img.logo{display:block;background:none}
 .cruce,.corre.cruce{grid-template-columns:1fr 78px 1.25fr!important}
 @media (min-width:700px){.cruce,.corre.cruce{grid-template-columns:1fr clamp(130px,16vw,200px) 1.25fr!important;padding-inline:20px}}
 
-/* Portada con 8 agencias: el logo apenas cortado (no tanto) y con un halo para que se lea sobre cualquier color */
-.tajo img.logo{left:-6%!important;top:-4%!important;width:112%!important;height:92%!important;filter:drop-shadow(0 0 1.5px rgb(255 255 255/.95)) drop-shadow(0 0 9px rgb(255 255 255/.55)) drop-shadow(0 4px 10px rgb(0 0 0/.18))}
-.tajo img.logo.claro{filter:drop-shadow(0 0 1.5px rgb(20 10 40/.9)) drop-shadow(0 0 9px rgb(20 10 40/.5)) drop-shadow(0 4px 10px rgb(0 0 0/.25))}
 @media (min-width:760px){.vitrina{width:min(310px,30%);right:max(28px,5vw)}.perfil-c:has(.vitrina) .ancho{min-height:310px}}
-/* 8 agencias: dos filas de 4, así cada logo tiene lugar y se corta apenas en los bordes */
-@media (min-width:760px){.varias .tajos{--s:60px;height:230px}.varias .tajos+.tajos{margin-top:8px}}
-.varias .tajo img.logo{top:-2%!important;height:84%!important}
 .placa img{background:none!important;border-radius:0}
+
+/* ── Portada: todas las agencias en una fila de recuadros altos e inclinados, cada uno con los colores de su logo ── */
+.cortes.finos .tajos{--s:62px;height:440px}
+.cortes.finos .tajo{container-type:size;transition:flex-grow .6s var(--resorte),filter .3s,background .5s}
+.cortes.finos .tajo img.logo{position:absolute;left:50%!important;top:45%!important;width:118cqw!important;height:62cqh!important;object-fit:contain;aspect-ratio:auto;
+  transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(var(--zoom,1))!important;transform-origin:50% 50%;filter:drop-shadow(0 6px 14px rgb(0 0 0/.28))}
+/* Los logos alargados (texto) se paran y siguen la inclinación del recuadro */
+.cortes.finos .tajo img.logo.parado{--rot:-81deg;width:80cqh!important;height:118cqw!important}
+.cortes.finos .tajo.va img.logo,.cortes.finos .tajo:focus-visible img.logo{--zoom:1.07}
+.cortes.finos .t-pie{bottom:16px;font-size:14px;letter-spacing:.06em}
+/* Fondo con la paleta del logo (lo calcula app.js al cargar la imagen) */
+.tajo.paleta{background:var(--fondo-logo)!important;color:var(--texto-logo)!important}
+.tajo.paleta .t-pie{color:var(--texto-logo)!important}
+/* Celular: la fila se desliza de costado, cada recuadro alto y angosto */
+@media (max-width:759px){
+  .cortes.finos .tajos{--s:38px;height:360px;scroll-snap-type:x mandatory;touch-action:pan-x pan-y}
+  .cortes.finos .tajo{flex:0 0 132px;scroll-snap-align:start}
+  .cortes.finos .tajo:first-child,.cortes.finos .tajo:last-child{flex:0 0 140px}
+  .cortes.finos .tajo img.logo.parado{--rot:-84deg}
+}
