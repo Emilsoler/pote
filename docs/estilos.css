@@ -381,4 +381,4 @@ img.logo{display:block;background:none}
   .cortes.finos .tajo img.logo{transform:translate(-50%,-50%) perspective(420px) translateZ(calc((var(--s) / 2 - 40cqw) * 1.3 * var(--tan,0))) rotateY(var(--giro,0deg)) scale(var(--zoom,1))!important}}
 
 /* Logos anchos: se achican para entrar enteros en la parte visible del recuadro (derechos, sin giro) */
-.cortes.finos .tajo img.logo.ancho{width:calc(94cqw - var(--s))!important;left:50%!important}
+.cortes.finos .tajo img.logo.ancho{width:calc(100cqw - var(--s))!important;left:calc(50% + 2cqw)!important;filter:drop-shadow(0 3px 6px rgb(0 0 0/.25))}
