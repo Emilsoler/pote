@@ -123,3 +123,14 @@ const hot = window.claude?.hot, campos = () => $$('input,textarea,select', pag).
 const arranca = (d) => { navegar(); if (d?.ruta === leer()) for (const [i, x] of d.campos || []) { const e = document.getElementById(i); if (e && !e.dataset.c) e.value = x; } };
 hot?.snapshot?.(() => ({ ruta: leer(), campos: campos() }));
 if (hot?.ready) hot.ready(arranca); else arranca(hot?.data);
+
+// Placa del logo en el panel: si el logo es claro (letras blancas), la placa va oscura.
+document.addEventListener('load', (e) => {
+  const i = e.target; if (!(i instanceof HTMLImageElement) || !i.hasAttribute('data-tono-logo')) return;
+  try {
+    const c = document.createElement('canvas'), w = (c.width = 60), h = (c.height = Math.max(8, Math.round(60 * i.naturalHeight / i.naturalWidth || 30))), x = c.getContext('2d');
+    x.drawImage(i, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let s = 0, n = 0;
+    for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 3; n++; }
+    i.closest('.placa')?.classList.toggle('oscura', n > 0 && s / n > 150);
+  } catch { /* si no se puede leer, queda la placa clara */ }
+}, true);
