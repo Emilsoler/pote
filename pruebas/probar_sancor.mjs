@@ -76,7 +76,7 @@ const pedir = (cuerpo, metodo = 'POST', origen = 'https://emilsoler.github.io') 
 
 // 6. El módulo de la página
 globalThis.localStorage ??= { getItem: () => null, setItem() {} };
-const P = await import(new URL('docs/sancor.js', raiz));
+const P = await import(new URL('docs/cotizaciones.js', raiz));
 const pd = P.armarPedido({ marca: 'Fiat ', modelo: 'Cronos', anio: '2.022', uso: 'trabajo', cp: '2550', extra: ['gnc'] }, { id: '22222222-2222-2222-2222-222222222222', agencia: 'a1' });
 assert.equal(pd.anio, 2022); assert.equal(pd.gnc, true); assert.equal(pd.cero_km, false); assert.equal(pd.agencia, null); assert.equal(pd.auto, '22222222-2222-2222-2222-222222222222');
 assert.equal(P.revisar({ ...pd, cp: '25' }, new Date('2026-12-30')), 'El código postal son 4 números (Bell Ville es 2550)'); assert.equal(P.revisar(pd, new Date('2026-12-30')), null);
@@ -87,5 +87,7 @@ const res = await P.cotizar(pd, puente); assert.equal(res.modo, 'prueba'); asser
 assert.ok((await P.cotizar({ ...pd, cp: '' }, puente)).error); assert.ok((await P.cotizar(pd, async () => { throw new Error('sin red'); }, false)).error);
 const pre = await P.cotizar(pd, async () => { throw new Error('bloqueado'); }, true); assert.equal(pre.modo, 'prueba'); assert.ok(pre.aviso.startsWith('Vista previa'));
 assert.deepEqual(P.simular(pd, new Date('2026-12-30')), L.simular(L.validar(pd).pedido, new Date('2026-12-30'))); // la copia de la página da lo mismo que la función
+const todas = await P.cotizarTodas(pd, puente, false); assert.equal(todas.length, P.COMPANIAS.length); assert.equal(todas[0].compania.id, 'sancor'); assert.equal(todas[0].coberturas.length, 4);
+const dos = await P.cotizarTodas(pd, async () => { throw new Error('x'); }, false, [...P.COMPANIAS, { id: 'otra', nombre: 'Otra de prueba', funcion: 'otra-cotizar' }]); assert.equal(dos.length, 2); assert.ok(dos.every((r) => r.error));
 bien('la página arma el pedido, entiende la respuesta y no revienta sin red; en la vista previa cotiza sola, igual que la función');
 console.log(`\n${ok} pruebas bien`);

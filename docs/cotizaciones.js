@@ -1,9 +1,15 @@
-// Cotizar con Sancor desde POTE: arma el pedido y se lo manda a la función «sancor-cotizar» de Supabase,
-// que es la que tiene las llaves. Acá no hay ninguna clave secreta: el repositorio es público.
-// Sin DOM, para poder probarlo con node (pruebas/probar_sancor.mjs).
+// Cotizaciones de seguro desde POTE: arma el pedido una vez y se lo manda a cada compañía a la vez.
+// Cada compañía tiene su función en Supabase, que es la que guarda sus llaves. Acá no hay ninguna clave
+// secreta: el repositorio es público. Sin DOM, para poder probarlo con node (pruebas/probar_sancor.mjs).
 import { NUBE } from './nube.js';
 
-export const FUNCION = `${NUBE.url}/functions/v1/sancor-cotizar`;
+/**
+ * Las compañías que cotizan. Por ahora, Sancor. La idea es llegar a cinco o más: para sumar una, se le arma
+ * su función en Supabase (copiando supabase/functions/sancor-cotizar) y se agrega una línea acá.
+ */
+export const COMPANIAS = [{ id: 'sancor', nombre: 'Sancor Seguros', funcion: 'sancor-cotizar' }];
+export const direccion = (c) => `${NUBE.url}/functions/v1/${c.funcion}`;
+export const FUNCION = direccion(COMPANIAS[0]);
 export const USOS = [['particular', 'Particular'], ['trabajo', 'Trabajo'], ['aplicaciones', 'Aplicaciones de viajes']];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -48,18 +54,21 @@ export function simular(p, hoy = new Date()) {
   return edad > 15 ? l.slice(0, 3) : l;
 }
 
-/** Pide la cotización. Siempre devuelve { coberturas, modo, aviso } o { error }, nunca revienta. */
-export async function cotizar(p, f = fetch, previa = VISTA_PREVIA) {
+/** Le pide la cotización a una compañía. Siempre devuelve { coberturas, modo, aviso } o { error }, nunca revienta. */
+export async function cotizar(p, f = fetch, previa = VISTA_PREVIA, c = COMPANIAS[0]) {
   try {
-    const r = await f(FUNCION, { method: 'POST', headers: { 'content-type': 'application/json', apikey: NUBE.clave }, body: JSON.stringify(p) });
+    const r = await f(direccion(c), { method: 'POST', headers: { 'content-type': 'application/json', apikey: NUBE.clave }, body: JSON.stringify(p) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !Array.isArray(j.coberturas)) return { error: j.error || 'No pudimos cotizar ahora. Pedile la cotización a los productores.' };
-    return { coberturas: j.coberturas, modo: j.modo, aviso: j.aviso || null, aseguradora: j.aseguradora || 'Sancor Seguros', id: j.id || null };
+    if (!r.ok || !Array.isArray(j.coberturas)) return { error: j.error || `${c.nombre} no contestó ahora.` };
+    return { coberturas: j.coberturas, modo: j.modo, aviso: j.aviso || null, aseguradora: j.aseguradora || c.nombre, id: j.id || null };
   } catch {
-    if (previa) return { coberturas: simular(p), modo: 'prueba', aseguradora: 'Sancor Seguros', id: null, aviso: 'Vista previa: precios de prueba armados en el teléfono, sin hablar con Sancor.' };
+    if (previa) return { coberturas: simular(p), modo: 'prueba', aseguradora: c.nombre, id: null, aviso: 'Vista previa: precios de prueba armados en el teléfono, sin hablar con las compañías.' };
     return { error: 'No hay conexión con la nube. Probá de nuevo o pedile la cotización a los productores.' };
   }
 }
 
 /** A cuál de nuestras tres coberturas se parece, para seguir con un productor. */
 export const parecida = (nombre) => { const n = String(nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n.includes('todo riesgo') ? 'tr' : n.includes('terceros') ? 'tc' : 'rc'; };
+
+/** Les pide a todas las compañías a la vez. Devuelve una respuesta por compañía, con su nombre, en el mismo orden. */
+export const cotizarTodas = (p, f = fetch, previa = VISTA_PREVIA, l = COMPANIAS) => Promise.all(l.map(async (c) => ({ compania: c, ...(await cotizar(p, f, previa, c)) })));
