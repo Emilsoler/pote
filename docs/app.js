@@ -168,3 +168,11 @@ document.addEventListener('load', (e) => {
 
 // Solo para revisar el diseño: ?depurar muestra las medidas de los logos de la portada
 if (location.search.includes('depurar')) setTimeout(() => { const p = document.createElement('pre'); p.style.cssText = 'position:fixed;inset:auto 0 0 0;z-index:99;background:#000;color:#0f0;font:11px monospace;max-height:40vh;overflow:auto;padding:6px'; p.textContent = [...document.querySelectorAll('.tajo img.logo')].map((i) => { const c = getComputedStyle(i), t = i.closest('.tajo').getBoundingClientRect(), r = i.getBoundingClientRect(); return `${i.closest('.tajo').dataset.ag?.slice(0, 6)} tajo ${t.width | 0}x${t.height | 0} img ${c.width} x ${c.height} giro ${i.style.getPropertyValue('--giro')} visto ${r.width | 0}x${r.height | 0} tf ${c.transform.slice(0, 60)}`; }).join('\n'); document.body.append(p); }, 3500);
+
+// Portada (acordeón): en celular, el primer toque abre el recuadro y muestra el logo entero; el segundo entra a la agencia.
+let abiertoAntes = false, tipoToque = 'mouse';
+window.addEventListener('pointerdown', (e) => { tipoToque = e.pointerType; abiertoAntes = !!e.target.closest?.('.cortes.finos .tajo.va'); }, true);
+document.addEventListener('click', (e) => {
+  const t = e.target.closest?.('.cortes.finos .tajo'); if (!t || tipoToque === 'mouse' || abiertoAntes) return;
+  e.preventDefault(); e.stopPropagation(); setTimeout(() => t.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }), 80);
+}, true);

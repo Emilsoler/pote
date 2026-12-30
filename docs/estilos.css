@@ -382,3 +382,10 @@ img.logo{display:block;background:none}
 
 /* Logos anchos: se achican para entrar enteros en la parte visible del recuadro (derechos, sin giro) */
 .cortes.finos .tajo img.logo.ancho{width:calc(100cqw - var(--s))!important;left:calc(50% + 2cqw)!important;filter:drop-shadow(0 3px 6px rgb(0 0 0/.25))}
+
+/* Acordeón: el recuadro elegido se abre y muestra el logo entero; los demás se angostan. La altura no cambia. */
+.cortes.finos .tajo{transition:flex-grow .55s var(--sale),flex-basis .55s var(--sale),filter .3s,background .5s}
+.cortes.finos.prendido .tajo.va{flex-grow:3.4}
+.cortes.finos .tajo.va img.logo,.cortes.finos .tajo.va img.logo.ancho{--zoom:1;width:calc(100cqw - var(--s) - 18px)!important;left:50%!important;transition:width .55s var(--sale)}
+.cortes.finos .tajo img.logo{transition:width .55s var(--sale),filter .3s}
+@media (max-width:759px){.cortes.finos .tajo.va,.cortes.finos .tajo.va:first-child,.cortes.finos .tajo.va:last-child{flex-basis:300px}}

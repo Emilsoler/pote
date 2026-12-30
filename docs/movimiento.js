@@ -26,7 +26,7 @@ function seguir(ev) {
 }
 document.addEventListener('pointerdown', (ev) => { abajo = true; seguir(ev); }, { passive: true });
 document.addEventListener('pointermove', seguir, { passive: true });
-for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, (ev) => { abajo = false; if (ev.pointerType === 'mouse') return; apagar(900); setTimeout(() => alumbrar(null), 260); }, { passive: true });
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, (ev) => { abajo = false; if (ev.pointerType === 'mouse') return; if (!(t === 'pointerup' && enCual(ev, '.cortes.finos .tajo'))) apagar(900); /* en la portada, el recuadro tocado queda abierto */ setTimeout(() => alumbrar(null), 260); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { encender(null); alumbrar(null); });
 
 // ── Números que corren ──────────────────────────────────────────────────────
