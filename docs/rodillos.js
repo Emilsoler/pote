@@ -53,7 +53,7 @@ function girar(t, otros, i, alFin) {
     const s = Math.min(1, (ahora - t0) / T), corte = 0.84;
     const x = s < corte ? (D + pasa) * (1 - (1 - s / corte) ** 3) : D + pasa * (0.5 + 0.5 * Math.cos(Math.PI * (s - corte) / (1 - corte)));
     const vel = Math.abs(x - antes) / Math.max(1, ahora - ta) * lento; antes = x; ta = ahora; // píxeles por milésima
-    tira.style.transform = `translate3d(0,${pos(x).toFixed(1)}px,0)`; b.setAttribute('stdDeviation', `0 ${Math.min(16, vel * 2.6).toFixed(1)}`); if (i === 0 && (++cuadros % 30 === 0)) anotar(`s=${s.toFixed(2)} vel=${vel.toFixed(2)} sd=${b.getAttribute('stdDeviation')} f=${getComputedStyle(v).filter}`);
+    tira.style.transform = `translate3d(0,${pos(x).toFixed(1)}px,0)`; b.setAttribute('stdDeviation', `0.01 ${Math.min(16, vel * 2.6).toFixed(1)}`); if (i === 0 && (++cuadros % 30 === 0)) anotar(`s=${s.toFixed(2)} vel=${vel.toFixed(2)} sd=${b.getAttribute('stdDeviation')} f=${getComputedStyle(v).filter}`);
     if (s < 1) { requestAnimationFrame(paso); return; }
     v.remove(); f.remove(); t.classList.remove('girando'); alFin();
   };
