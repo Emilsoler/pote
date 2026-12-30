@@ -375,5 +375,5 @@ img.logo{display:block;background:none}
 .cortes.finos .tajo img.logo{width:104cqw!important;height:56cqh!important;top:44%!important}
 
 /* Logos alargados: girados en 3D hacia adentro, como un cartel que se aleja al fondo del recuadro */
-.cortes.finos .tajo img.logo{transform:translate(-50%,-50%) perspective(420px) translateZ(calc((var(--s) / 2 - 47cqw) * var(--tan,0))) rotateY(var(--giro,0deg)) scale(var(--zoom,1))!important}
-.cortes.finos .tajo img.logo.girado{width:calc((94cqw - var(--s)) * var(--estira,1))!important;height:50cqh!important;filter:drop-shadow(10px 8px 14px rgb(0 0 0/.35))}
+.cortes.finos .tajo img.logo{transform:translate(-50%,-50%) perspective(420px) translateZ(calc((var(--s) / 2 - 47cqw) * 1.3 * var(--tan,0))) rotateY(var(--giro,0deg)) scale(var(--zoom,1))!important}
+.cortes.finos .tajo img.logo.girado{width:calc((94cqw - var(--s)) * 1.3 * var(--estira,1))!important;height:52cqh!important;left:calc(50% + 8cqw)!important;filter:drop-shadow(10px 8px 14px rgb(0 0 0/.35))}
