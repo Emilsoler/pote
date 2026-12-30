@@ -69,7 +69,7 @@ export function rearmar() {
   D.financiacion = { habilitada: true, ...semilla.financiacion, condiciones: { ...semilla.financiacion.condiciones, ...(E.condiciones || {}) } };
   if (E.condiciones?.apagada) D.financiacion.habilitada = false;
   D.todos = [...E.nuevos, ...semilla.vehiculos].map((v) => ({ ...v, ...(E.cambios[v.id] || {}) })).filter((v) => !v.borrado).map((v) => (E.bajas[v.id] ? { ...v, antes: E.bajas[v.id].antes, bajo: E.bajas[v.id].t } : v)).map((v) => (v.antes > v.precio ? v : { ...v, antes: 0 }));
-  D.todasAgencias = [...semilla.agencias, ...E.agencias].map((a, i) => ({ ...a, ...E.fichas[a.id], tono: TONOS[i % 8], sigla: sigla(a.nombre), activa: !E.ocultos.includes(a.id) }));
+  D.todasAgencias = [...semilla.agencias, ...E.agencias].map((a, i) => ({ ...a, ...E.fichas[a.id], tono: TONOS[i % 8], sigla: sigla(a.nombre), activa: a.activa !== false && !E.ocultos.includes(a.id) }));
   D.agencias = D.todasAgencias.filter((a) => a.activa);
   const act = new Set(D.agencias.map((a) => a.id));
   D.vehiculos = D.todos.filter((v) => v.estado !== 'vendido' && !v.pausado && act.has(v.agencia)).sort((a, b) => b.publicado.localeCompare(a.publicado));
@@ -87,7 +87,15 @@ export const publicar = (v) => { const id = nuevoId('n'); E.nuevos.unshift({ id,
 export function cambiarPrecio(id, precio) { const v = auto(id); if (precio && v.precio && precio < v.precio) E.bajas[id] = { antes: v.precio, t: ahora() }; else delete E.bajas[id]; cambiarAuto(id, { precio, antes: 0 }); }
 /** Apartar dura 48 horas desde que la agencia dice que sí; si nadie hace nada, el auto se libera solo. */
 export function soltarVencidos() { let n = 0; for (const p of E.pedidos) if (p.tipo === 'apartado' && p.paso === 1 && !p.cancelado && p.vence && p.vence < ahora()) { p.cancelado = true; p.motivo = 'Se venció el apartado'; avisarA(p, 'yo'); (E.cambios[p.vid] ||= {}).estado = 'disponible'; n++; } if (n) guardar(); }
-export const cambiarAuto = (id, c) => { E.cambios[id] = { ...(E.cambios[id] || {}), ...c }; guardar(); };
+export const cambiarAuto = (id, c) => { E.cambios[id] = { ...(E.cambios[id] || {}), ...c }; guardar(); enNube.cambiar?.(id, c); };
+/** Lo que se manda a la base cuando la agencia entró con su cuenta (lo llena sincro.js). */
+export const enNube = { cambiar: null };
+/** Un auto que la agencia acaba de publicar en la base: pasa a ser como los demás. */
+export function deLaNube(v) { semilla.vehiculos.unshift(v); rearmar(); }
+/** La base ya guardó estos datos del auto: dejan de ser un cambio de este teléfono. */
+export function asentar(id, campos) { const v = semilla.vehiculos.find((x) => x.id === id), c = E.cambios[id]; if (!v || !c) return; for (const k of campos) { if (k in c) { v[k] = k === 'precio' ? c[k] || 0 : c[k]; delete c[k]; } } if (!Object.keys(c).filter((k) => k !== 'antes').length) delete E.cambios[id]; guardar(); }
+export function quitarDeSemilla(id) { const i = semilla.vehiculos.findIndex((x) => x.id === id); if (i >= 0) semilla.vehiculos.splice(i, 1); delete E.cambios[id]; guardar(); }
+export function asentarFicha(id, campos) { const a = semilla.agencias.find((x) => x.id === id), f = E.fichas[id]; if (!a) return; Object.assign(a, campos); if (f) { for (const k of Object.keys(campos)) delete f[k]; if (!Object.keys(f).length) delete E.fichas[id]; } guardar(); }
 export const alta = (donde, x) => { const id = nuevoId(donde === 'agencias' ? 'b' : 'c'); E[donde].push({ id, slug: slug(x.nombre), activa: true, activo: true, ...x }); guardar(); return id; };
 
 // ── Pedidos ─────────────────────────────────────────────────────────────────
