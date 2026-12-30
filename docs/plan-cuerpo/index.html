@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan cuerpo 2027</title>
+<!-- Página puente: solo da el ícono del 27 con el bíceps y salta a la página de Claude de Plan cuerpo 2027. -->
+<meta name="apple-mobile-web-app-title" content="Plan cuerpo 2027">
+<meta name="theme-color" content="#D0612F">
+<link rel="icon" type="image/png" sizes="32x32" href="icono/favicon-32.png?v=1">
+<link rel="icon" type="image/png" sizes="64x64" href="icono/favicon-64.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="icono/apple-touch-icon.png?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#D0612F;color:#F3F0E9;font:17px/1.5 system-ui,-apple-system,sans-serif;text-align:center}
+img{width:120px;height:120px;border-radius:27px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+a{color:#F3F0E9;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<img src="icono/icono-512.png?v=1" alt="">
+<p id="estado">Abriendo Plan cuerpo 2027…</p>
+<p><a id="ir" href="https://claude.ai/artifact/FEeDtYHqSNHwySjAFosRBs">Tocá acá si no se abre solo</a></p>
+</main>
+<script>
+// Con ?quieto la página se queda quieta para poder agregarla a la pantalla de inicio,
+// y borra el ?quieto de la dirección para que el acceso guardado sí salte solo.
+if (/[?&]quieto/.test(location.search)) {
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('estado').textContent = 'Ahora tocá Compartir y después «Agregar a inicio».';
+} else {
+  setTimeout(function(){ location.replace(document.getElementById('ir').href); }, 400);
+}
+</script>
+</body>
+</html>
