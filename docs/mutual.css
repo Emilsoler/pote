@@ -1,0 +1,17 @@
+/* El panel de la Mutual: bandeja de solicitudes, estados y condiciones. Usa los tonos de estilos.css. */
+.sols .sol{align-items:flex-start}.sol>span:nth-child(2){flex:1;min-width:0}.sol small{display:block;color:var(--suave);font-size:14px;line-height:1.35}.sol small+small{font-size:13px}
+.sol .der{display:grid;justify-items:end;gap:6px;flex:none}
+.pild{font:700 12px/1 Texto,sans-serif;font-style:normal;background:var(--f);color:var(--t);border-radius:99px;padding:6px 10px;white-space:nowrap}
+.alerta{color:#A83A2C;display:inline-flex}.alerta .ic{width:20px;height:20px}
+.kpis dd.chico{font-size:24px;letter-spacing:-.03em;padding-top:12px}
+.tipos button b{font-weight:800;margin-left:2px}.de-donde{margin-top:-4px}.de-donde button{font-size:14px;min-height:40px}
+.estado-g{background:var(--f);color:var(--t);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px}.estado-g .ic{width:30px;height:30px}.estado-g b{display:block;font:800 22px/1.1 Display,sans-serif}.estado-g small{font-size:14px}
+.revisa,.lista-p,.notas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.revisa li,.lista-p li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.revisa .bien .ic{color:var(--pino)}.revisa .mal{color:#7A2418;font-weight:600}.revisa .mal .ic{color:#A83A2C}.revisa .falta .ic,.lista-p .ic{color:var(--suave)}
+.notas li{background:#FFF6D9;border-radius:12px;padding:10px 12px}.notas time{font-size:12px;color:var(--suave)}
+.rechazo{background:var(--coral-c,#FBE3D9);border-radius:14px;padding:16px}
+.liquida{gap:12px}
+.condi .grupo{border-top:1px solid var(--linea);padding-top:18px}.condi .grupo legend{font:800 20px/1.2 Display,sans-serif;margin-bottom:12px}
+.uno.grande{background:var(--claro);border-radius:14px;padding:14px;align-items:flex-start}.uno.grande small{display:block;font-size:13px;color:var(--suave);font-weight:400}
+.tasas{display:grid;gap:8px}.tasas>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ayuda-g{font-size:14px;color:var(--suave);margin:10px 0 6px}
+.ejemplo{background:var(--menta);color:#14281C;border-radius:18px;padding:18px;display:grid;gap:6px}.ejemplo h2{font-size:18px}.ejemplo .grande{font:900 28px/1.1 Display,sans-serif;letter-spacing:-.03em}.ejemplo .nota{color:#14281C}

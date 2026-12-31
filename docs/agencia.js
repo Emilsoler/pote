@@ -1,5 +1,5 @@
 // El panel de la agencia, simple a la vista: qué hay para hacer hoy y los créditos de la Mutual para sus autos.
-// Conecta tres lados: el comprador pide el crédito, la Mutual lo evalúa y la agencia entrega el auto.
+// Conecta tres lados: el cliente pide el crédito, la Mutual lo evalúa y la agencia entrega el auto.
 import { acciones, nav, avisar, fila, filas, redondo, foto, barraPasos, vacio, esc, icono, E, D, guardar, auto, negocio, hoyIso, fecha } from './base.js';
 import { pedidosDe, terminado, estadoDe, avanzar, cambiarAuto, escribir, MUTUAL } from './datos.js';
 import { financia } from './financiacion.js';
@@ -40,7 +40,7 @@ export function vistaCreditos(id) {
   yaVistos(id);
   const uno = (p) => { const v = auto(p.vid), pide = p.datos.find(([k]) => k === 'Pide')?.[1], cuotas = p.datos.find(([k]) => k === 'Cuotas')?.[1];
     return `<li class="credito"><a class="cr-auto" href="#auto-${esc(v.id)}"><span class="mini">${foto(v)}</span><span><b>${esc(v.marca)} ${esc(v.modelo)} ${v.anio}</b><small>${esc(p.cliente.nombre || 'Un cliente')}${pide ? ` · pide ${esc(pide)}` : ''}${cuotas ? ` en ${esc(cuotas)} cuotas` : ''}</small></span>${nuevos.has(p.id) ? '<i class="nuevo">Nuevo</i>' : ''}</a>${barraPasos(p)}<p class="cr-estado"><b>${esc(estadoDe(p))}</b> · ${fecha(p.t, { day: 'numeric', month: 'long' })}</p>${p.paso === 2 && !p.cancelado ? `<button class="boton" data-a="entregado" data-id="${p.id}">${icono('llave')} Ya lo entregamos</button>` : ''}</li>`; };
-  return `${condiciones()}${l.length ? `${en.length ? `<h2 class="tit">En curso</h2><ul class="creditos">${en.map(uno).join('')}</ul>` : ''}${fin.length ? `<h2 class="tit">Terminados</h2><ul class="creditos">${fin.map(uno).join('')}</ul>` : ''}` : vacio('Cuando alguien pida el crédito de la Mutual para uno de tus autos, lo vas a ver acá: cuándo lo pide, cuándo lo evalúan y cuándo lo aprueban.')}<p class="nota">La Mutual evalúa cada pedido. Vos ves cómo va y, cuando lo aprueba, coordinás la entrega con el cliente.</p>`;
+  return `${condiciones()}${D.financiacion?.habilitada ? `<a class="boton" href="#panel-credito">${icono('mas')} Pedir un crédito para un cliente</a>` : ''}${l.length ? `${en.length ? `<h2 class="tit">En curso</h2><ul class="creditos">${en.map(uno).join('')}</ul>` : ''}${fin.length ? `<h2 class="tit">Terminados</h2><ul class="creditos">${fin.map(uno).join('')}</ul>` : ''}` : vacio('Cuando alguien pida el crédito de la Mutual para uno de tus autos, lo vas a ver acá: cuándo lo pide, cuándo lo evalúan y cuándo lo aprueban.')}<p class="nota">La Mutual evalúa cada pedido. Vos ves cómo va y, cuando lo aprueba, coordinás la entrega con el cliente.</p>`;
 }
 
 /** Entregar el auto: el pedido llega a su último paso, la Mutual y el cliente se enteran y el auto pasa a Vendido. */
