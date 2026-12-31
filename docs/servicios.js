@@ -2,7 +2,7 @@
 import { $, $$, ruta, acciones, cambios, HERRAMIENTAS, cabeza, utiles, fila, filas, redondo, av, opiniones, grilla, estado, llegar, foto, uso, falta, vacio, esc, pesos, plano, icono, D, nombreDe, precioDe } from './base.js';
 import { GRUPOS, deRubro } from './datos.js';
 import { CATEGORIAS, plural } from './util.js';
-import { H as SEG } from './seguros.js';
+import { H as SEG, aseguradoras } from './seguros.js';
 import { H as TAL } from './taller.js';
 import { H as GOM } from './gomeria.js';
 import { H as LAV, preciosDe } from './lavado.js';
@@ -19,7 +19,7 @@ const UTILES = { seguros: SEG, arreglo: TAL, repuestos: REP, gomerias: GOM, lava
 let rubro = '', de = null;
 const lineas = (l) => filas(l.map((c) => fila(`comercio-${c.id}`, av(c), esc(c.nombre), `${CATEGORIAS[c.categoria].nombre} · ${estado(c)}`)));
 const cual = () => (rubro ? [rubro] : GRUPOS[de].c).flatMap((c) => deRubro(c));
-ruta('servicio', 'servicios', (k) => { const g = GRUPOS[k]; if (!g) return falta(); if (de !== k) rubro = ''; de = k; return `${cabeza({ t: g.t, p: BAJADA[k], tono: g.tono, volver: ['', 'Inicio'] })}<div class="ancho">${utiles(UTILES[k])}<h2 class="tit">En Bell Ville</h2>${g.c.length > 1 ? `<div class="tipos" role="group" aria-label="Rubro">${[['', 'Todos'], ...g.c.map((c) => [c, CATEGORIAS[c].nombre])].map(([c, t]) => `<button data-a="rubro" data-v="${c}" aria-pressed="${rubro === c}">${t}</button>`).join('')}</div>` : ''}<div id="filas">${lineas(cual())}</div></div>`; });
+ruta('servicio', 'servicios', (k) => { const g = GRUPOS[k]; if (!g) return falta(); if (de !== k) rubro = ''; de = k; return `${cabeza({ t: g.t, p: BAJADA[k], tono: g.tono, volver: ['', 'Inicio'] })}<div class="ancho">${k === 'seguros' ? aseguradoras() : ''}${utiles(UTILES[k])}<h2 class="tit">En Bell Ville</h2>${g.c.length > 1 ? `<div class="tipos" role="group" aria-label="Rubro">${[['', 'Todos'], ...g.c.map((c) => [c, CATEGORIAS[c].nombre])].map(([c, t]) => `<button data-a="rubro" data-v="${c}" aria-pressed="${rubro === c}">${t}</button>`).join('')}</div>` : ''}<div id="filas">${lineas(cual())}</div></div>`; });
 acciones.rubro = (b, { v }) => { rubro = v; for (const e of $$('[data-a=rubro]')) e.setAttribute('aria-pressed', e === b); $('#filas').innerHTML = lineas(cual()); };
 
 const ACCION = { seguros: (c) => ['cotizar', 'Cotizar'], mecanica: (c) => [`turno-${c.id}`, 'Sacar turno'], service: (c) => [`turno-${c.id}`, 'Sacar turno'], repuestos: (c) => [`pedir-repuesto-${c.id}`, 'Pedir un repuesto'], lavadero: (c) => [`lavar-${c.id}`, 'Sacar turno'], detail: (c) => [`lavar-${c.id}`, 'Sacar turno'], grua: (c) => [`grua-${c.id}`, 'Pedir la grúa'], gomeria: (c) => [`alineacion-${c.id}`, 'Sacar turno'], gestoria: () => ['tramites', 'Pedir un trámite'] };

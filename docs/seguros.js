@@ -5,6 +5,9 @@ import { COBERTURAS, CUBRE, CHOQUE } from './saber.js';
 import { enlaceWa } from './util.js';
 
 const vuelta = ['servicio-seguros', 'Seguros'];
+// ── Aseguradoras (logos arriba de la página de seguros) ─────────────────────
+const ASEG = [['sancor.png', 'SanCor Seguros'], ['sancristobal.png', 'San Cristóbal Seguros'], ['lasegunda.svg', 'La Segunda Seguros'], ['elnorte.png', 'El Norte Seguros', 'oscuro', 'en'], ['fedpat.png', 'Federación Patronal Seguros'], ['lacaja.png', 'La Caja de Ahorro y Seguro', '', 'alto'], ['cooperacion.png', 'Cooperación Seguros', 'oscuro', 'co']];
+export const aseguradoras = () => `<section class="aseguradoras" aria-labelledby="t-aseg"><h2 class="tit" id="t-aseg">Aseguradoras</h2><ul>${ASEG.map(([f, n, tono = '', k = '']) => `<li class="${tono} ${k}"><img src="logos-seguros/${f}?v=1" alt="${n}" loading="lazy" decoding="async"></li>`).join('')}</ul></section>`;
 export const H = [herramienta('choque', 'Tuve un choque', 'Qué hacer ahora, paso a paso', 'sirena', 'violeta', 'accidente siniestro denuncia chocaron emergencia'), herramienta('cotizar', 'Cotizá una vez, te responden todos', 'Comparás los precios acá', 'recibo', 'lila', 'seguro poliza precio cotizacion'), herramienta('coberturas', '¿Qué cobertura me conviene?', 'Cuatro preguntas y te decimos', 'escudo', 'menta', 'terceros completo todo riesgo responsabilidad civil franquicia granizo')];
 
 // ── Cotizar ─────────────────────────────────────────────────────────────────
