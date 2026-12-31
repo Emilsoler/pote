@@ -1,4 +1,4 @@
-// Las cuentas de POTE: el administrador y cada agencia entran con su mail y su contraseña.
+// Las cuentas de POTE: el administrador, cada agencia, cada comercio y la Mutual entran con su mail y su contraseña.
 // La sesión se guarda en este teléfono (como quedarse con la llave puesta) y se renueva sola.
 import { NUBE } from './nube.js';
 
@@ -31,8 +31,11 @@ export async function token() {
 }
 export const sesion = () => S;
 export const perfil = () => S?.perfil || null;
-/** El negocio de la agencia que entró con su cuenta, o null. */
-export const negocioReal = () => (S?.perfil?.tipo === 'agencia' && !S.perfil.clave_temporal ? S.perfil.negocio_id : null);
+const NEGOCIOS = ['agencia', 'comercio', 'mutual'];
+/** El negocio (agencia, comercio o Mutual) de la cuenta que entró, o null. */
+export const negocioReal = () => (NEGOCIOS.includes(S?.perfil?.tipo) && !S.perfil.clave_temporal ? S.perfil.negocio_id : null);
+/** Qué tipo de cuenta entró: 'admin', 'agencia', 'comercio' o 'mutual'. */
+export const tipoCuenta = () => S?.perfil?.tipo || null;
 export const soyAdmin = () => S?.perfil?.tipo === 'admin' && !S.perfil.clave_temporal;
 export const debeCambiarClave = () => !!S?.perfil?.clave_temporal;
 
@@ -49,7 +52,7 @@ export async function entrar(email, clave) {
   if (!r.ok) throw new Error(r.status === 400 ? 'El mail o la contraseña no coinciden.' : 'No se pudo entrar. Probá de nuevo en un momento.');
   tomar(r.j);
   const p = await traerPerfil();
-  if (p.tipo !== 'admin' && p.tipo !== 'agencia') { await salir(); throw new Error('Esta cuenta todavía no tiene un panel en POTE.'); }
+  if (p.tipo !== 'admin' && !NEGOCIOS.includes(p.tipo)) { await salir(); throw new Error('Esta cuenta todavía no tiene un panel en POTE.'); }
   return p;
 }
 export async function elegirClave(nueva) {

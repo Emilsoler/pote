@@ -1,9 +1,9 @@
-// POTE · Panel máster: el administrador da de alta agencias y les da su ingreso.
+// POTE · Panel máster: el administrador da de alta agencias y comercios, y les da su ingreso (también a la Mutual).
 // Como en el cotizador de la Mutual: la contraseña provisoria la inventa el sistema, se muestra UNA vez
 // y la agencia elige la suya al entrar. Nadie más la guarda ni la ve.
 const URL_BASE = Deno.env.get('SUPABASE_URL') || '';
 const SERVICIO = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-const ORIGENES = ['https://emilsoler.github.io', 'http://127.0.0.1:8080', 'http://localhost:8080'];
+const ORIGENES = ['https://emilsoler.github.io', 'https://raw.githack.com', 'http://127.0.0.1:8080', 'http://localhost:8080'];
 
 function clavePublica() {
   try { const c = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || '{}'); if (c.default) return String(c.default); } catch { /* formato viejo */ }
@@ -56,13 +56,15 @@ async function subirLogo(negocio: string, dataUrl: string) {
 }
 
 /** Crea la cuenta de la agencia con una contraseña provisoria y la ata al negocio. Devuelve la contraseña. */
-async function crearIngreso(negocio: string, email: string, nombre: string) {
+const RUBROS = ['seguros', 'mecanica', 'service', 'repuestos', 'grua', 'gomeria', 'lavadero', 'detail', 'gestoria'];
+const TIPOS_NEG = ['agencia', 'comercio', 'mutual'];
+async function crearIngreso(negocio: string, email: string, nombre: string, tipo = 'agencia') {
   if (!mailOk(email)) throw new Falla('El mail no es válido.');
   const clave = claveProvisoria();
   const c = await base('POST', '/auth/v1/admin/users', { email, password: clave, email_confirm: true, user_metadata: { nombre } });
   if (c.status === 409 || c.status === 422) throw new Falla('Ya hay una cuenta con ese mail. Usá otro.', 409);
   if (!c.ok || !esUuid(c.j?.id)) throw new Falla('No se pudo crear el ingreso. Probá de nuevo en un momento.', 502);
-  const p = await rest('PATCH', `perfiles?id=eq.${c.j.id}`, { tipo: 'agencia', negocio_id: negocio, email, nombre, clave_temporal: true });
+  const p = await rest('PATCH', `perfiles?id=eq.${c.j.id}`, { tipo: TIPOS_NEG.includes(tipo) ? tipo : 'agencia', negocio_id: negocio, email, nombre, clave_temporal: true });
   if (!p.ok) { await base('DELETE', `/auth/v1/admin/users/${c.j.id}`); throw new Falla('No se pudo atar el ingreso a la agencia.', 502); }
   return clave;
 }
@@ -110,19 +112,30 @@ async function manejar(req: Request, cors: Record<string, string>) {
       autos: autos.j.filter((v: any) => v.agencia_id === a.id && v.estado !== 'vendido' && !v.pausado).length,
       cuentas: cuentas.j.filter((c: any) => c.negocio_id === a.id).map((c: any) => ({ id: c.id, email: c.email, nombre: c.nombre, pendiente: c.clave_temporal })) })) };
   }
+  if (accion === 'negocios') {
+    const tipo = TIPOS_NEG.includes(String(p.tipo)) ? String(p.tipo) : null;
+    const [ns, cuentas] = await Promise.all([
+      rest('GET', `negocios?select=id,tipo,rubro,slug,nombre,descripcion,direccion,horario,whatsapp,ciudad,desde,logo_url,plan,activo,creado&order=creado${tipo ? `&tipo=eq.${tipo}` : ''}`),
+      rest('GET', 'perfiles?select=id,email,nombre,clave_temporal,negocio_id,creado&negocio_id=not.is.null'),
+    ]);
+    if (!ns.ok || !cuentas.ok) throw new Falla('No se pudo leer la base. Probá de nuevo.', 502);
+    return { negocios: ns.j.map((a: any) => ({ ...a, cuentas: cuentas.j.filter((c: any) => c.negocio_id === a.id).map((c: any) => ({ id: c.id, email: c.email, nombre: c.nombre, pendiente: c.clave_temporal })) })) };
+  }
   if (accion === 'alta') {
     const d = datosNegocio(p);
-    if (!d.nombre) throw new Falla('Falta el nombre de la agencia.');
+    const tipo = p.tipo === 'comercio' ? 'comercio' : 'agencia', rubro = tipo === 'comercio' ? String(p.rubro || '') : null;
+    if (tipo === 'comercio' && !RUBROS.includes(rubro as string)) throw new Falla('Elegí el rubro del comercio.');
+    if (!d.nombre) throw new Falla(tipo === 'comercio' ? 'Falta el nombre del comercio.' : 'Falta el nombre de la agencia.');
     const email = texto(p.email, 200).toLowerCase();
     if (email && !mailOk(email)) throw new Falla('El mail no es válido.');
     let slug = slugDe(String(d.nombre));
     const hay = await rest('GET', `negocios?select=slug&slug=like.${encodeURIComponent(slug)}*`);
     if (hay.ok && hay.j.some((x: any) => x.slug === slug)) { let i = 2; while (hay.j.some((x: any) => x.slug === `${slug}-${i}`)) i++; slug = `${slug}-${i}`; }
-    const n = await rest('POST', 'negocios', { tipo: 'agencia', plan: 'Prueba', ciudad: 'Bell Ville', ...d, slug }, { prefer: 'return=representation' });
-    if (!n.ok || !n.j?.[0]?.id) throw new Falla('No se pudo dar de alta la agencia.', 502);
+    const n = await rest('POST', 'negocios', { tipo, rubro, plan: 'Prueba', ciudad: 'Bell Ville', ...d, slug }, { prefer: 'return=representation' });
+    if (!n.ok || !n.j?.[0]?.id) throw new Falla(tipo === 'comercio' ? 'No se pudo dar de alta el comercio.' : 'No se pudo dar de alta la agencia.', 502);
     const id = n.j[0].id;
     if (p.logo) { const url = await subirLogo(id, p.logo); await rest('PATCH', `negocios?id=eq.${id}`, { logo_url: url }); }
-    const clave = email ? await crearIngreso(id, email, String(d.nombre)) : null;
+    const clave = email ? await crearIngreso(id, email, String(d.nombre), tipo) : null;
     return { ok: true, id, email: email || null, clave };
   }
   if (accion === 'editar') {
@@ -130,20 +143,20 @@ async function manejar(req: Request, cors: Record<string, string>) {
     const d = datosNegocio(p);
     if (d.nombre === '') throw new Falla('El nombre no puede quedar vacío.');
     if (p.logo) d.logo_url = await subirLogo(p.id, p.logo);
-    if (Object.keys(d).length) { const r = await rest('PATCH', `negocios?id=eq.${p.id}&tipo=eq.agencia`, d); if (!r.ok) throw new Falla('No se pudo guardar.', 502); }
+    if (Object.keys(d).length) { const r = await rest('PATCH', `negocios?id=eq.${p.id}`, d); if (!r.ok) throw new Falla('No se pudo guardar.', 502); }
     return { ok: true };
   }
   if (accion === 'ingreso') {
     if (!esUuid(p.negocio)) throw new Falla('Falta la agencia.');
-    const n = await rest('GET', `negocios?select=nombre&id=eq.${p.negocio}&tipo=eq.agencia`);
-    if (!n.j?.[0]) throw new Falla('No encuentro esa agencia.', 404);
+    const n = await rest('GET', `negocios?select=nombre,tipo&id=eq.${p.negocio}`);
+    if (!n.j?.[0]) throw new Falla('No encuentro ese negocio.', 404);
     const email = texto(p.email, 200).toLowerCase();
-    return { ok: true, email, clave: await crearIngreso(p.negocio, email, n.j[0].nombre) };
+    return { ok: true, email, clave: await crearIngreso(p.negocio, email, n.j[0].nombre, n.j[0].tipo) };
   }
   if (accion === 'nueva_clave' || accion === 'quitar_ingreso') {
     if (!esUuid(p.usuario)) throw new Falla('Falta la cuenta.');
     const c = await rest('GET', `perfiles?select=email,tipo&id=eq.${p.usuario}`);
-    if (c.j?.[0]?.tipo !== 'agencia') throw new Falla('Esa cuenta no es de una agencia.', 404);
+    if (!TIPOS_NEG.includes(c.j?.[0]?.tipo)) throw new Falla('Esa cuenta no es de un negocio.', 404);
     if (accion === 'quitar_ingreso') {
       const r = await base('DELETE', `/auth/v1/admin/users/${p.usuario}`);
       if (!r.ok) throw new Falla('No se pudo quitar el ingreso.', 502);

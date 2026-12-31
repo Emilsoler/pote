@@ -1,21 +1,25 @@
 // El panel máster de POTE (como el del cotizador de la Mutual) y la puerta de entrada de las cuentas.
 // El administrador da de alta agencias, les pone logo y datos y les da su ingreso: el sistema inventa una
 // contraseña provisoria que se ve una sola vez, y la agencia elige la suya la primera vez que entra.
-import { $, ruta, acciones, formularios, cambios, nav, avisar, abrirHoja, hoja, cabeza, campo, vacio, esc, icono, E, D, guardar } from './base.js';
+import { $, ruta, acciones, formularios, cambios, nav, avisar, abrirHoja, hoja, cabeza, campo, opciones, vacio, esc, icono, E, D, guardar } from './base.js';
+import { MUTUAL } from './datos.js';
+import { CATEGORIAS } from './util.js';
+import { miNegocio, recibeEnNube, olvidarMostrador } from './enlace.js';
 import { entrar, elegirClave, salir, maestro, sesion, perfil, negocioReal, soyAdmin, debeCambiarClave } from './cuenta.js';
 
 // Si en este teléfono había quedado elegida una agencia «de prueba» sin su cuenta, se suelta.
-if (E.sombrero && ((E.sombrero === 'pote' && !soyAdmin()) || (E.sombrero !== 'pote' && D.todasAgencias.some((a) => a.id === E.sombrero) && negocioReal() !== E.sombrero))) { E.sombrero = null; guardar(); }
+// Lo mismo con un comercio o la Mutual que ya tienen su cuenta en la base.
+if (E.sombrero && ((E.sombrero === 'pote' && !soyAdmin()) || (E.sombrero !== 'pote' && (D.todasAgencias.some((a) => a.id === E.sombrero) || recibeEnNube(E.sombrero)) && miNegocio() !== E.sombrero))) { E.sombrero = null; guardar(); }
 
 /** Después de entrar, se vuelve a leer la nube con la cuenta (trae lo oculto de la agencia) y se va al panel. */
 function alPanel() {
   const p = perfil();
   if (!p) return;
   if (p.clave_temporal) return nav.ir('clave');
-  E.sombrero = p.tipo === 'admin' ? 'pote' : p.negocio_id; guardar();
+  E.sombrero = p.tipo === 'admin' ? 'pote' : miNegocio(); guardar();
   location.hash = 'panel'; location.reload();
 }
-export async function cerrarSesion() { await salir(); E.sombrero = null; guardar(); location.hash = ''; location.reload(); }
+export async function cerrarSesion() { await salir(); olvidarMostrador(); E.sombrero = null; guardar(); location.hash = ''; location.reload(); }
 
 const clave = (t, name, auto, ayuda) => campo(t, name, { tipo: 'password', req: 1, auto, tope: 72, ayuda });
 ruta('ingresar', '', () => {
@@ -49,6 +53,15 @@ const logoDe = (a) => (a.logo_url ? `<img src="${esc(/^https?:/.test(a.logo_url)
 const filaAgencia = (a) => `<li class="m-ag${a.activo ? '' : ' apagada'}"><div class="m-cab"><span class="m-logo">${logoDe(a)}</span><span><b>${esc(a.nombre)}</b><small>${a.autos} ${a.autos === 1 ? 'auto' : 'autos'} a la vista · ${a.activo ? 'Se ve en la app' : 'Oculta para la gente'}</small></span></div>
   <ul class="m-cuentas">${a.cuentas.length ? a.cuentas.map((c) => `<li>${icono('llave')}<span><b>${esc(c.email || 'Sin mail')}</b><small>${c.pendiente ? 'Todavía no eligió su contraseña' : 'Ya entró con su contraseña'}</small></span><button data-a="m-clave" data-id="${c.id}">Nueva provisoria</button><button class="mal" data-a="m-quitar" data-id="${c.id}">Quitar</button></li>`).join('') : '<li class="sin">Sin ingreso todavía</li>'}</ul>
   <div class="tipos envuelve"><button data-a="m-ingreso" data-id="${a.id}">${icono('llave')} Darle un ingreso</button><button data-a="m-editar" data-id="${a.id}">${icono('editar')} Datos y logo</button><button data-a="m-activa" data-id="${a.id}" aria-pressed="${!!a.activo}">${icono(a.activo ? 'ver' : 'oculto')} ${a.activo ? 'A la vista' : 'Oculta'}</button></div></li>`;
+// ── Comercios y la Mutual con cuenta ────────────────────────────────────────
+let NEGS = [];
+const RUBROS_ALTA = Object.entries(CATEGORIAS).map(([k, c]) => [k, c.nombre]);
+const filaNegocio = (a) => filaAgencia({ ...a, autos: null }).replace(/<small>[^<]*a la vista · /, `<small>${a.tipo === 'mutual' ? 'Financiación' : esc(CATEGORIAS[a.rubro]?.nombre || 'Comercio')} · `);
+async function cargarComercios() {
+  const l = $('#m-lista'); if (!l) return; l.dataset.de = 'comercios';
+  try { NEGS = (await maestro('negocios')).negocios.filter((n) => n.tipo !== 'agencia'); l.innerHTML = NEGS.length ? `<ul class="m-ags">${NEGS.map(filaNegocio).join('')}</ul>` : vacio('Todavía no hay comercios con cuenta.'); }
+  catch (e) { l.innerHTML = vacio(esc(e.message)); }
+}
 async function cargarAgencias() {
   const l = $('#m-lista'); if (!l) return;
   try { AGS = (await maestro('agencias')).agencias; l.innerHTML = AGS.length ? `<ul class="m-ags">${AGS.map(filaAgencia).join('')}</ul>` : vacio('Todavía no hay agencias.', 'panel-alta', 'Dar de alta la primera'); }
@@ -59,6 +72,8 @@ const datosDe = (d) => ({ nombre: d.nombre, direccion: d.direccion, horario: d.h
 
 export const VISTAS_MAESTRO = {
   agencias: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); setTimeout(cargarAgencias, 0); return `<p class="nota">Las agencias de verdad: cada una entra con su mail y carga sus autos, y todos los teléfonos ven lo mismo.</p><div id="m-lista"><p class="nota">Cargando…</p></div>`; },
+  comercios: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); setTimeout(cargarComercios, 0); return `<p class="nota">Los comercios y la Mutual con cuenta: reciben los pedidos en su panel desde cualquier teléfono.</p><div id="m-lista"><p class="nota">Cargando…</p></div><a class="boton linea" href="#panel-alta-comercio">${icono('mas')} Dar de alta un comercio</a><a class="enlace" href="#panel-negocios">Ver los comercios de prueba</a>`; },
+  'alta-comercio': () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); LOGO = null; return `<form class="form angosto" data-f="m-alta" data-tipo="comercio"><h2 class="tit">El comercio</h2>${opciones('Rubro', 'rubro', RUBROS_ALTA, 'mecanica')}${datosForm()}<label class="uno"><input type="checkbox" name="activo" id="f-activo" checked><span>Que ya se vea en la app</span></label><h2 class="tit">Su ingreso</h2>${campo('Mail del comercio', 'email', { tipo: 'email', tope: 200, ayuda: 'Con este mail entra a su panel. Si lo dejás vacío, se lo das después.' })}<button class="boton">Dar de alta</button></form>`; },
   alta: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); LOGO = null; return `<form class="form angosto" data-f="m-alta"><h2 class="tit">La agencia</h2>${datosForm()}<label class="uno"><input type="checkbox" name="activo" id="f-activo" checked><span>Que ya se vea en la app</span></label><h2 class="tit">Su ingreso</h2>${campo('Mail de la agencia', 'email', { tipo: 'email', tope: 200, ayuda: 'Con este mail entra a su panel. Si lo dejás vacío, se lo das después.' })}<button class="boton">Dar de alta</button></form>`; },
 };
 
@@ -86,33 +101,35 @@ function mostrarClave(nombre, email, clave) {
 formularios['m-alta'] = async (d, f) => {
   const b = f.querySelector('button.boton'); b.disabled = true;
   try {
-    const r = await maestro('alta', { ...datosDe(d), activo: !!d.activo, email: d.email, logo: LOGO });
-    avisar(`${d.nombre} ya está en POTE`); nav.ir('panel-agencias');
+    const comercio = f.dataset.tipo === 'comercio';
+    const r = await maestro('alta', { ...datosDe(d), activo: !!d.activo, email: d.email, logo: LOGO, ...(comercio ? { tipo: 'comercio', rubro: d.rubro } : {}) });
+    avisar(`${d.nombre} ya está en POTE`); nav.ir(comercio ? 'panel-comercios' : 'panel-agencias');
     if (r.clave) setTimeout(() => mostrarClave(d.nombre, r.email, r.clave), 300);
   } catch (e) { avisar(e.message, true); b.disabled = false; }
 };
-const ag = (id) => AGS.find((a) => a.id === id);
+const ag = (id) => AGS.find((a) => a.id === id) || NEGS.find((a) => a.id === id);
 acciones['m-editar'] = (b, { id }) => { const a = ag(id); LOGO = null; abrirHoja(`Datos de ${esc(a.nombre)}`, `<form class="form" data-f="m-editar" data-id="${id}">${datosForm(a)}<button class="boton">Guardar</button></form>`); };
 formularios['m-editar'] = async (d, f) => {
   const b = f.querySelector('button.boton'); b.disabled = true;
-  try { await maestro('editar', { id: f.dataset.id, ...datosDe(d), ...(LOGO ? { logo: LOGO } : {}) }); hoja.close(); avisar('Guardado'); cargarAgencias(); }
+  try { await maestro('editar', { id: f.dataset.id, ...datosDe(d), ...(LOGO ? { logo: LOGO } : {}) }); hoja.close(); avisar('Guardado'); recargar(); }
   catch (e) { avisar(e.message, true); b.disabled = false; }
 };
-acciones['m-activa'] = async (b, { id }) => { const a = ag(id); b.disabled = true; try { await maestro('editar', { id, activo: !a.activo }); avisar(a.activo ? 'Oculta: la gente ya no la ve' : 'Ya se ve en la app'); cargarAgencias(); } catch (e) { avisar(e.message, true); b.disabled = false; } };
-acciones['m-ingreso'] = (b, { id }) => { const a = ag(id); abrirHoja(`Ingreso para ${esc(a.nombre)}`, `<form class="form" data-f="m-ingreso" data-id="${id}">${campo('Mail de la agencia', 'email', { tipo: 'email', req: 1, tope: 200, ayuda: 'Con este mail entra a su panel. Podés darle más de uno, por ejemplo uno por vendedor.' })}<button class="boton">Crear el ingreso</button></form>`); };
+acciones['m-activa'] = async (b, { id }) => { const a = ag(id); b.disabled = true; try { await maestro('editar', { id, activo: !a.activo }); avisar(a.activo ? 'Oculto: la gente ya no lo ve' : 'Ya se ve en la app'); recargar(); } catch (e) { avisar(e.message, true); b.disabled = false; } };
+acciones['m-ingreso'] = (b, { id }) => { const a = ag(id); abrirHoja(`Ingreso para ${esc(a.nombre)}`, `<form class="form" data-f="m-ingreso" data-id="${id}">${campo('Mail para entrar', 'email', { tipo: 'email', req: 1, tope: 200, ayuda: 'Con este mail entra a su panel. Podés darle más de uno, por ejemplo uno por persona.' })}<button class="boton">Crear el ingreso</button></form>`); };
 formularios['m-ingreso'] = async (d, f) => {
   const b = f.querySelector('button.boton'); b.disabled = true;
-  try { const a = ag(f.dataset.id), r = await maestro('ingreso', { negocio: f.dataset.id, email: d.email }); hoja.close(); cargarAgencias(); setTimeout(() => mostrarClave(a.nombre, r.email, r.clave), 300); }
+  try { const a = ag(f.dataset.id), r = await maestro('ingreso', { negocio: f.dataset.id, email: d.email }); hoja.close(); recargar(); setTimeout(() => mostrarClave(a.nombre, r.email, r.clave), 300); }
   catch (e) { avisar(e.message, true); b.disabled = false; }
 };
-const dueno = (uid) => AGS.find((a) => a.cuentas.some((c) => c.id === uid));
+const dueno = (uid) => [...AGS, ...NEGS].find((a) => a.cuentas.some((c) => c.id === uid));
+const recargar = () => ($('#m-lista')?.dataset.de === 'comercios' ? cargarComercios() : cargarAgencias());
 acciones['m-clave'] = async (b, { id }) => {
   if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = '¿Seguro? La anterior deja de andar'; return; }
   b.disabled = true;
-  try { const r = await maestro('nueva_clave', { usuario: id }); cargarAgencias(); mostrarClave(dueno(id)?.nombre || 'la agencia', r.email, r.clave); } catch (e) { avisar(e.message, true); b.disabled = false; }
+  try { const r = await maestro('nueva_clave', { usuario: id }); recargar(); mostrarClave(dueno(id)?.nombre || 'el negocio', r.email, r.clave); } catch (e) { avisar(e.message, true); b.disabled = false; }
 };
 acciones['m-quitar'] = async (b, { id }) => {
   if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = '¿Quitar? Ya no podrá entrar'; return; }
   b.disabled = true;
-  try { await maestro('quitar_ingreso', { usuario: id }); avisar('Ingreso quitado'); cargarAgencias(); } catch (e) { avisar(e.message, true); b.disabled = false; }
+  try { await maestro('quitar_ingreso', { usuario: id }); avisar('Ingreso quitado'); recargar(); } catch (e) { avisar(e.message, true); b.disabled = false; }
 };

@@ -7,7 +7,7 @@ import { traerDeLaNube } from './nube.js';
 const nube = await traerDeLaNube(), demo = datosDemo(slug, true);
 /** true si los autos vienen de la base de datos compartida. */
 export const EN_LA_NUBE = !!nube;
-const semilla = nube ? { ...demo, agencias: nube.agencias, vehiculos: nube.vehiculos, financiacion: nube.financiacion || demo.financiacion } : demo;
+const semilla = nube ? { ...demo, agencias: nube.agencias, vehiculos: nube.vehiculos, comercios: [...(nube.comercios || []), ...demo.comercios], financiacion: nube.financiacion || demo.financiacion } : demo;
 const CLAVE = nube ? 'pote-nube1' : 'pote3';
 const nuevoId = (l) => l + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 export const ahora = () => new Date().toISOString();
@@ -63,7 +63,10 @@ const TONOS = ['violeta', 'pino', 'lila', 'menta', 'lila', 'menta', 'violeta', '
 export const GRUPOS = { seguros: { t: 'Asegurá tu auto', c: ['seguros'], tono: 'lila' }, arreglo: { t: 'Arreglá y cuidá tu auto', c: ['mecanica', 'service'], tono: 'pino' }, repuestos: { t: 'Casas de repuestos', c: ['repuestos'], tono: 'coral' }, gomerias: { t: 'Servicio de grúa y gomerías', c: ['grua', 'gomeria'], tono: 'ama' }, lavado: { t: 'Lavaderos y Car Detail', c: ['lavadero', 'detail'], tono: 'agua' }, gestoria: { t: 'Los papeles, sin vueltas', c: ['gestoria'], tono: 'noche' } };
 const grupoDe = (cat) => Object.values(GRUPOS).find((g) => g.c.includes(cat));
 const sigla = (n) => n.split(/\s+/).filter((p) => !/^(del?|la|los|el)$/i.test(p)).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
-export const MUTUAL = { id: 'mutual', nombre: 'Mutual Bell', slug: 'mutual', tono: 'menta', sigla: 'MB', direccion: 'Bell Ville', horario: 'Lun a vie 8–13' };
+// nube: el id de la Mutual en la base (si está, los créditos le llegan a su panel con su cuenta).
+export const MUTUAL = { id: 'mutual', nombre: 'Mutual Bell', slug: 'mutual', tono: 'menta', sigla: 'MB', direccion: 'Bell Ville', horario: 'Lun a vie 8–13', nube: nube?.mutual?.id || null };
+/** Lo que se manda a la nube cuando cambia un pedido (lo llena enlace.js). */
+export const enlace = {};
 export const D = { agencias: [], todasAgencias: [], vehiculos: [], todos: [], comercios: [], todosComercios: [], financiacion: null };
 export function rearmar() {
   D.financiacion = { habilitada: true, ...semilla.financiacion, condiciones: { ...semilla.financiacion.condiciones, ...(E.condiciones || {}) } };
@@ -105,24 +108,27 @@ export const pedido = (id) => E.pedidos.find((p) => p.id === id);
 /** Los pasos de un pedido, con las palabras de quien lo hace: un lavadero no es un taller. */
 export const pasosDe = (p) => { const l = TIPOS[p.tipo].pasos; return p.tipo === 'turno' && ['lavadero', 'detail'].includes(negocio(p.para[0])?.categoria) ? l.map((x) => (x === 'En el taller' ? 'En proceso' : x)) : l; };
 export const terminado = (p) => p.cancelado || p.paso >= pasosDe(p).length - 1;
-export const estadoDe = (p) => (p.cancelado ? p.motivo || 'Cancelado' : pasosDe(p)[p.paso]);
+/** En qué está. Para el cliente, antes de la primera respuesta, se distingue «Enviado» de «Recibido» (el negocio ya lo abrió). */
+export const estadoDe = (p) => (p.cancelado ? p.motivo || 'Cancelado' : p.mio && p.paso === 0 && p.vistoPor?.length && !p.hilo.some((m) => m.de !== 'yo') ? 'Recibido: ya lo vieron' : pasosDe(p)[p.paso]);
 export function crearPedido({ tipo, para, titulo, datos = [], texto = '', ...mas }) {
   const p = { id: nuevoId('p'), tipo, para, titulo, datos: datos.filter((x) => x[1]), paso: 0, t: ahora(), hilo: texto ? [{ de: 'yo', t: ahora(), texto }] : [], sinVer: [...para], cliente: { ...E.yo }, mio: true, elegido: para.length === 1 ? para[0] : null, ...mas };
-  E.pedidos.unshift(p); guardar(); return p;
+  E.pedidos.unshift(p); guardar(); enlace.creado?.(p); return p;
 }
 const avisarA = (p, ...q) => { p.sinVer = [...new Set([...p.sinVer, ...q])]; };
-export function visto(p, quien) { if (p?.sinVer.includes(quien)) { p.sinVer = p.sinVer.filter((x) => x !== quien); guardar(); } }
+export function visto(p, quien) { if (p && quien !== 'yo') enlace.visto?.(p, quien); if (p?.sinVer.includes(quien)) { p.sinVer = p.sinVer.filter((x) => x !== quien); guardar(); } }
 export function escribir(p, de, texto, mas = {}) {
   p.hilo.push({ de, t: ahora(), texto, ...mas });
   if (de === 'yo') { avisarA(p, ...(p.elegido ? [p.elegido] : p.para)); if (p.tipo === 'encuentro' && p.paso === 0) p.paso = 1; }
   else { avisarA(p, 'yo'); if (p.paso === 0 && (TIPOS[p.tipo].elige || p.tipo === 'consulta')) p.paso = 1; }
-  guardar();
+  guardar(); if (!mas.prueba) enlace.escrito?.(p, de, texto, mas);
 }
-export function elegir(p, id) { p.elegido = id; p.paso = Math.max(2, p.paso); p.hilo.push({ de: 'yo', t: ahora(), texto: `Elegí la propuesta de ${negocio(id).nombre}.` }); avisarA(p, id); cerrarSiToca(p); guardar(); }
-export function avanzar(p) { p.paso = Math.min(p.paso + 1, pasosDe(p).length - 1); avisarA(p, 'yo'); if (p.tipo === 'apartado' && p.paso === 1) { p.vence = new Date(Date.now() + 48 * 36e5).toISOString(); cambiarAuto(p.vid, { estado: 'reservado' }); } cerrarSiToca(p); guardar(); }
+export function elegir(p, id) { p.elegido = id; p.paso = Math.max(2, p.paso); p.hilo.push({ de: 'yo', t: ahora(), texto: `Elegí la propuesta de ${negocio(id).nombre}.` }); avisarA(p, id); cerrarSiToca(p); guardar(); enlace.elegido?.(p, id); }
+export function avanzar(p) { p.paso = Math.min(p.paso + 1, pasosDe(p).length - 1); avisarA(p, 'yo'); if (p.tipo === 'apartado' && p.paso === 1) { p.vence = new Date(Date.now() + 48 * 36e5).toISOString(); cambiarAuto(p.vid, { estado: 'reservado' }); } cerrarSiToca(p); guardar(); enlace.movido?.(p); }
 /** El negocio no puede tomarlo: si se pidió a varios, siguen los demás; si era el único, el pedido se cierra y el cliente se entera. */
-export function rechazar(p, id) { const n = negocio(id).nombre; p.hilo.push({ de: id, t: ahora(), texto: 'Esta vez no lo podemos tomar. ¡Gracias por escribirnos!' }); if (p.para.length > 1 && !p.elegido) { p.para = p.para.filter((x) => x !== id); p.sinVer = p.sinVer.filter((x) => x !== id); if (p.para.length === 1 && !TIPOS[p.tipo].elige) p.elegido = p.para[0]; } else { if (p.tipo === 'apartado' && p.paso === 1) cambiarAuto(p.vid, { estado: 'disponible' }); p.cancelado = true; p.motivo = `${n} no lo puede tomar`; } avisarA(p, 'yo'); guardar(); }
-export function cancelar(p) { if (p.tipo === 'apartado' && p.paso === 1) cambiarAuto(p.vid, { estado: 'disponible' }); p.cancelado = true; avisarA(p, ...p.para); guardar(); }
+export function rechazar(p, id) { const n = negocio(id).nombre; p.hilo.push({ de: id, t: ahora(), texto: 'Esta vez no lo podemos tomar. ¡Gracias por escribirnos!' }); if (p.para.length > 1 && !p.elegido) { p.para = p.para.filter((x) => x !== id); p.sinVer = p.sinVer.filter((x) => x !== id); if (p.para.length === 1 && !TIPOS[p.tipo].elige) p.elegido = p.para[0]; } else { if (p.tipo === 'apartado' && p.paso === 1) cambiarAuto(p.vid, { estado: 'disponible' }); p.cancelado = true; p.motivo = `${n} no lo puede tomar`; } avisarA(p, 'yo'); guardar(); enlace.dejado?.(p, id, n); }
+export function cancelar(p) { if (p.tipo === 'apartado' && p.paso === 1) cambiarAuto(p.vid, { estado: 'disponible' }); p.cancelado = true; avisarA(p, ...p.para); guardar(); enlace.cancelado?.(p); }
+/** La Mutual no aprueba el crédito: se cierra y el cliente se entera. */
+export function noAprobar(p, quien) { p.motivo = 'No aprobado'; p.cancelado = true; escribir(p, quien, 'Esta vez no pudimos aprobarlo. Escribinos y vemos juntos otra opción.'); enlace.movido?.(p); }
 export const montoDe = (p) => [...p.hilo].reverse().find((m) => m.monto && m.de === p.elegido)?.monto || 0;
 /** Lo que se termina en un taller, una gestoría o un seguro queda en el historial del auto. */
 function cerrarSiToca(p) {

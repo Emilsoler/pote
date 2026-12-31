@@ -22,7 +22,8 @@ export const autoDeFila = (v) => ({
   preguntas: (v.preguntas || []).filter((p) => p.respuesta).map((p) => ({ q: p.texto, r: p.respuesta, t: p.respondida || p.creada })),
   puntos: v.puntos || [], estado: v.estado, pausado: v.pausado, publicado: v.publicado,
 });
-const NEGOCIOS = 'select=id,slug,nombre,ciudad,descripcion,direccion,horario,whatsapp,desde,logo_url,activo,creado&tipo=eq.agencia&order=creado';
+// Agencias, comercios y la Mutual: todos los negocios que reciben pedidos por la nube.
+const NEGOCIOS = 'select=id,tipo,rubro,slug,nombre,ciudad,descripcion,direccion,horario,whatsapp,desde,logo_url,etiquetas,precios,activo,creado&order=creado';
 const AUTOS = 'select=*,fotos(ruta,orden),preguntas(texto,respuesta,creada,respondida)&order=publicado.desc';
 export async function traerDeLaNube() {
   try {
@@ -32,11 +33,14 @@ export async function traerDeLaNube() {
       pedir('autos', AUTOS, t).catch(() => pedir('autos', AUTOS)), // si la sesión venció, como cualquiera
       pedir('condiciones_financiacion', 'select=habilitada,condiciones&id=eq.1'),
     ]);
-    const agencias = ags.map((a) => ({ id: a.id, slug: a.slug, nombre: a.nombre, ciudad: a.ciudad || 'Bell Ville', descripcion: a.descripcion || '', direccion: a.direccion || '', horario: a.horario || '', whatsapp: a.whatsapp || '', desde: a.desde || null, logo: a.logo_url ? archivo(a.logo_url) + (a.logo_url.startsWith('logos/') ? '?v=6' : '') : null, activa: a.activo !== false, creada: a.creado }));
+    const agencias = ags.filter((a) => a.tipo === 'agencia').map((a) => ({ id: a.id, slug: a.slug, nombre: a.nombre, ciudad: a.ciudad || 'Bell Ville', descripcion: a.descripcion || '', direccion: a.direccion || '', horario: a.horario || '', whatsapp: a.whatsapp || '', desde: a.desde || null, logo: a.logo_url ? archivo(a.logo_url) + (a.logo_url.startsWith('logos/') ? '?v=6' : '') : null, activa: a.activo !== false, creada: a.creado }));
     const vehiculos = autos.map(autoDeFila);
+    // Comercios de verdad (con su cuenta): se suman a los de prueba y reciben los pedidos en su panel.
+    const comercios = ags.filter((a) => a.tipo === 'comercio' && a.activo !== false).map((a) => ({ id: a.id, slug: a.slug, nombre: a.nombre, categoria: a.rubro, descripcion: a.descripcion || '', direccion: a.direccion || '', horario: a.horario || 'Lun a vie 8:30–12:30 y 16–20', whatsapp: a.whatsapp || '', etiquetas: a.etiquetas || [], ...(a.precios ? { precios: a.precios } : {}), logo: a.logo_url ? archivo(a.logo_url) : null, activo: true, nube: true }));
+    const mutual = ags.find((a) => a.tipo === 'mutual' && a.activo !== false);
     const f = cond[0];
     if (!agencias.some((a) => a.activa)) return null;
-    return { agencias, vehiculos, financiacion: f?.habilitada ? { habilitada: true, condiciones: f.condiciones } : null };
+    return { agencias, vehiculos, comercios, mutual: mutual ? { id: mutual.id } : null, financiacion: f?.habilitada ? { habilitada: true, condiciones: f.condiciones } : null };
   } catch (e) {
     console.warn('POTE: no se pudo leer la nube; sigo con los datos de prueba.', e);
     return null;
