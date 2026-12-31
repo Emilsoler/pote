@@ -4,7 +4,7 @@ import { ruta, acciones, formularios, nav, avisar, abrirHoja, hoja, campo, opcio
 import { crearPedido, pedido, pedidosDe, deRubro, escribir, avanzar, elegir, estadoDe, visto, ahora } from './datos.js';
 import { plural } from './util.js';
 
-if (!document.querySelector('link[data-taller]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="tallerpanel.css?v=1" data-taller>');
+if (!document.querySelector('link[data-taller]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="tallerpanel.css?v=2" data-taller>');
 
 const yo = () => negocio(E.sombrero);
 export const esTaller = (n) => !!n && ['mecanica', 'service'].includes(n.categoria);
