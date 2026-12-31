@@ -47,13 +47,16 @@ enlace.creado = async (p) => {
   p.nubePendiente = true; guardar();
   await mandarPedido(p);
 };
+const enviando = new Set(); // para no mandar dos veces el mismo pedido si la señal tarda
 async function mandarPedido(p) {
+  if (enviando.has(p.id) || p.nube) return; enviando.add(p.id);
   const para = p.para.filter(recibeEnNube).map(aNube);
   try {
     const r = await buzon('crear', { tipo: p.tipo, para, titulo: p.titulo, datos: p.datos, texto: p.hilo.find((m) => m.de === 'yo')?.texto || '', auto_id: esUuid(p.vid) ? p.vid : null, turno: p.turno || null,
       cliente: p.cliente, extra: { precio: p.precio, rep: p.rep, encargo: p.encargo, hecho: p.hecho }, cierraHoras: p.cierra ? Math.max(1, Math.round((new Date(p.cierra) - Date.now()) / 36e5)) : null });
-    p.nube = { id: r.id, llave: r.llave }; delete p.nubePendiente; guardar();
+    p.nube = { id: r.id, llave: r.llave }; delete p.nubePendiente; guardar(); alCambiar();
   } catch (e) { falla(`${e.message} Lo volvemos a intentar solo.`); }
+  enviando.delete(p.id);
 }
 enlace.escrito = async (p, de, texto, mas = {}) => {
   if (!rid(p)) return;
