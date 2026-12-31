@@ -6,9 +6,9 @@ import { enlaceWa } from './util.js';
 
 const vuelta = ['servicio-seguros', 'Seguros'];
 // ── Aseguradoras (logos arriba de la página de seguros) ─────────────────────
-const ASEG = [['sancor.png', 'SanCor'], ['sancristobal.png', 'San Cristóbal'], ['lasegunda.svg', 'La Segunda'], ['elnorte.png', 'El Norte'], ['fedpat.png', 'Federación Patronal'], ['lacaja.png', 'La Caja', 'alto'], ['cooperacion.png', 'Cooperación']];
-/** Recuadros oblicuos acostados (como las agencias, pero anchos), con el logo grande. Los colores salen del logo (app.js, data-tono-logo). */
-export const aseguradoras = () => `<section class="aseguradoras" aria-labelledby="t-aseg"><h2 class="tit" id="t-aseg">Aseguradoras</h2><div class="sellos">${ASEG.map(([f, n, k = '']) => `<div class="sello ${k}"><span><img class="logo imagen" src="logos-seguros/${f}?v=1" alt="${n}" data-tono-logo></span></div>`).join('')}</div></section>`;
+const ASEG = [['sancor.png', 'SanCor', 'SANCOR'], ['sancristobal.png', 'San Cristóbal', 'SAN CRISTÓBAL'], ['lasegunda.svg', 'La Segunda', 'LA SEGUNDA'], ['elnorte.png', 'El Norte', 'EL NORTE'], ['fedpat.png', 'Federación Patronal', 'FEDERACIÓN'], ['lacaja.png', 'La Caja', 'LA CAJA', 'alto'], ['cooperacion.png', 'Cooperación', 'COOPERACIÓN']];
+/** Estandartes: recuadros altos e inclinados (como las agencias), más anchos, con el logo grande y derecho y el nombre gigante de fondo, parado. Se deslizan de costado. Los colores salen del logo (app.js, data-tono-logo). */
+export const aseguradoras = () => `<section class="aseguradoras" aria-labelledby="t-aseg"><h2 class="tit" id="t-aseg">Aseguradoras</h2><div class="estandartes">${ASEG.map(([f, n, g, k = '']) => `<div class="estandarte ${k}"><span class="e-nombre" aria-hidden="true">${g}</span><img class="logo imagen" src="logos-seguros/${f}?v=1" alt="${n}" data-tono-logo></div>`).join('')}</div></section>`;
 export const H = [herramienta('choque', 'Tuve un choque', 'Qué hacer ahora, paso a paso', 'sirena', 'violeta', 'accidente siniestro denuncia chocaron emergencia'), herramienta('cotizar', 'Cotizá una vez, te responden todos', 'Comparás los precios acá', 'recibo', 'lila', 'seguro poliza precio cotizacion'), herramienta('coberturas', '¿Qué cobertura me conviene?', 'Cuatro preguntas y te decimos', 'escudo', 'menta', 'terceros completo todo riesgo responsabilidad civil franquicia granizo')];
 
 // ── Cotizar ─────────────────────────────────────────────────────────────────
