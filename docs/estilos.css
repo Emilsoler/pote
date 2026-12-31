@@ -411,7 +411,7 @@ img.logo{display:block;background:none}
 .aseguradoras .tit{padding-block:22px 10px}
 .estandartes{--s:44px;display:flex;height:330px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:0;touch-action:pan-x pan-y}
 .estandartes::-webkit-scrollbar{display:none}
-.estandarte{position:relative;flex:0 0 60%;margin-left:calc(7px - var(--s));clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);background:#fff;background:var(--fondo-logo,#efeaf6);color:var(--texto-logo,#221833);overflow:hidden;scroll-snap-align:start;container-type:size}
+.estandarte{position:relative;flex:0 0 52%;margin-left:calc(7px - var(--s));clip-path:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%);background:#fff;background:var(--fondo-logo,#efeaf6);color:var(--texto-logo,#221833);overflow:hidden;scroll-snap-align:start;container-type:size}
 .estandarte:first-child{margin-left:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .estandarte:last-child{clip-path:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
 .e-nombre{position:absolute;left:calc(var(--s) * .55);bottom:-4%;writing-mode:vertical-rl;transform:rotate(180deg);font:900 27cqh/.82 Display,sans-serif;letter-spacing:-.045em;white-space:nowrap;opacity:.13;pointer-events:none;user-select:none}
