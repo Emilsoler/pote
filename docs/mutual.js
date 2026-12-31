@@ -66,19 +66,19 @@ function sembrar() {
   if (E.mutualEj || !D.financiacion) return;
   const l = D.vehiculos.filter((v) => financia(v, D.financiacion)).slice(0, 7), h = (x) => new Date(Date.now() - x * 3600e3).toISOString();
   const gente = [
-    ['Laura Ejemplo', 'nueva', 3, true, 'Relación de dependencia', 1450000, 'Sí'],
+    ['Laura Ejemplo', 'nueva', 3, true, 'Relación de dependencia', 3.6, 'Sí'],
     ['Martín Ejemplo', 'nueva', 20, false, 'Monotributo o autónomo', 0, 'No, me quiero asociar'],
-    ['Graciela Ejemplo', 'analisis', 30, true, 'Jubilado o pensionado', 980000, 'Sí'],
-    ['Federico Ejemplo', 'analisis', 52, false, 'Relación de dependencia', 2100000, 'Sí'],
-    ['Romina Ejemplo', 'aprobada', 75, true, 'Relación de dependencia', 1700000, 'Sí'],
-    ['Esteban Ejemplo', 'liquidada', 190, true, 'Monotributo o autónomo', 2600000, 'Sí'],
-    ['Daniela Ejemplo', 'rechazada', 120, false, 'Otro', 600000, 'Sí'],
+    ['Graciela Ejemplo', 'analisis', 30, true, 'Jubilado o pensionado', 2.6, 'Sí'],
+    ['Federico Ejemplo', 'analisis', 52, false, 'Relación de dependencia', 4.2, 'Sí'],
+    ['Romina Ejemplo', 'aprobada', 75, true, 'Relación de dependencia', 3.4, 'Sí'],
+    ['Esteban Ejemplo', 'liquidada', 190, true, 'Monotributo o autónomo', 3.9, 'Sí'],
+    ['Daniela Ejemplo', 'rechazada', 120, false, 'Otro', 1.3, 'Sí'],
   ];
-  gente.slice(0, Math.max(l.length, 3)).forEach(([nombre, est, horas, deAgencia, trabajo, ingreso, socio], i) => {
+  gente.slice(0, Math.max(l.length, 3)).forEach(([nombre, est, horas, deAgencia, trabajo, veces, socio], i) => {
     const v = l[i], f = v && financia(v, D.financiacion), plazos = f?.plazos || cond().plazos, n = plazos[Math.min(i % plazos.length, plazos.length - 1)];
     const monto = f ? Math.max(f.minimo, Math.round(f.maximo * (0.7 + (i % 3) * 0.1) / f.paso) * f.paso) : 6000000 + i * 500000;
     const cu = cuotaDe(monto, n, f?.tasa ?? tasaPara(anioHoy(), cond(), anioHoy()), D.financiacion);
-    const paso = { nueva: 0, analisis: 1, aprobada: 2, liquidada: 3, rechazada: 1 }[est];
+    const ingreso = cu && veces ? Math.round(cu.cuota * veces / 10000) * 10000 : 0, paso = { nueva: 0, analisis: 1, aprobada: 2, liquidada: 3, rechazada: 1 }[est];
     const p = { id: `mej${i}`, tipo: 'credito', para: ['mutual'], elegido: 'mutual', titulo: v ? `${v.marca} ${v.modelo} ${v.anio}` : 'Auto a confirmar', vid: v?.id, paso, t: h(horas), hilo: [], sinVer: est === 'nueva' ? ['mutual'] : [], cliente: { nombre, whatsapp: '' }, mio: false, prueba: true,
       origen: deAgencia && v ? v.agencia : undefined, cred: { monto, cuotas: n, cuota: cu?.cuota, cft: cu?.cft, trabajo, ingreso, socio, codeudor: i % 2 ? 'Si hace falta' : 'No' }, docsOk: paso >= 2 ? [...requisitos()] : paso === 1 ? requisitos().slice(0, 2) : [],
       datos: [['Pide', pesos(monto)], ['Cuotas', `${n} de ${pesos(cu?.cuota)}`], ['Trabajo', trabajo], ['Asociado', socio]] };

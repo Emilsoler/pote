@@ -2,10 +2,11 @@
 // El administrador da de alta agencias, les pone logo y datos y les da su ingreso: el sistema inventa una
 // contraseña provisoria que se ve una sola vez, y la agencia elige la suya la primera vez que entra.
 import { $, ruta, acciones, formularios, cambios, nav, avisar, abrirHoja, hoja, cabeza, campo, vacio, esc, icono, E, D, guardar } from './base.js';
+import { EN_LA_NUBE } from './datos.js';
 import { entrar, elegirClave, salir, maestro, sesion, perfil, negocioReal, soyAdmin, debeCambiarClave } from './cuenta.js';
 
 // Si en este teléfono había quedado elegida una agencia «de prueba» sin su cuenta, se suelta.
-if (E.sombrero && ((E.sombrero === 'pote' && !soyAdmin()) || (E.sombrero !== 'pote' && D.todasAgencias.some((a) => a.id === E.sombrero) && negocioReal() !== E.sombrero))) { E.sombrero = null; guardar(); }
+if (EN_LA_NUBE && E.sombrero && ((E.sombrero === 'pote' && !soyAdmin()) || (E.sombrero !== 'pote' && D.todasAgencias.some((a) => a.id === E.sombrero) && negocioReal() !== E.sombrero))) { E.sombrero = null; guardar(); }
 
 /** Después de entrar, se vuelve a leer la nube con la cuenta (trae lo oculto de la agencia) y se va al panel. */
 function alPanel() {
