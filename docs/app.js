@@ -2,7 +2,7 @@
 import { $, $$, rutas, ruta, acciones, formularios, cambios, nav, calma, hoja, conPuntos, falta, av, logoGrande, foto, uso, cora, fila, filas, redondo, esc, pesos, grilla, precioDe, icono, E, D, agDe, negocio, nombreMio } from './base.js';
 import './finanzas.js';
 import './autos.js';
-import './servicios.js?v=2';
+import './servicios.js?v=3';
 import { urgentes, loQueViene } from './miauto.js';
 import { sinVer } from './pedidos.js';
 import './trabajo.js';
