@@ -422,3 +422,5 @@ img.logo{display:block;background:none}
 .estandarte::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(255 255 255/.18),transparent 30%,transparent 72%,rgb(0 0 0/.12));pointer-events:none}
 .estandarte:hover img.logo{transform:translate(-50%,-50%) scale(1.06)}
 @media(min-width:760px){.estandartes{--s:56px;height:400px}.estandarte{flex:0 0 25%}.estandarte img.logo{max-width:calc(100cqw - var(--s) * 1.6 - 10px)}.e-nombre{font-size:24cqh}}
+/* 31/12: cuatro números en el panel van de a dos en el teléfono (no tres y uno suelto). */
+@media(max-width:759px){.kpis:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}}

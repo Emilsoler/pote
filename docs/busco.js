@@ -88,7 +88,7 @@ export function panelBuscan() {
   const izq = si.slice(0, 4), der = [...new Set(izq.map((x) => x.l[0].v))].slice(0, 4), otros = mios.filter((v) => !der.includes(v)).slice(0, Math.max(0, 3 - der.length)), D2 = [...der, ...otros];
   return `<div class="cuantos"><b data-n="${E.busquedas.length}" data-f="num" data-cero>${E.busquedas.length}</b><span>personas buscan auto ahora en Bell Ville${si.length ? `. <strong>A ${si.length} les sirve algo tuyo.</strong>` : '.'}</span></div>
     ${si.length ? `${escena(izq.map((x) => comoGente(x.b, 1)), D2.map((v) => comoAuto(v, der.includes(v))), 'Buscan', 'Tenés', izq.map((x, i) => [i, D2.indexOf(x.l[0].v)]))}<div class="tras"><h2 class="tit">Escribiles primero vos</h2><ul class="gentes">${si.map((x) => persona(x.b, x.l)).join('')}</ul></div>` : ''}
-    ${no.length ? `<h2 class="tit">Otras búsquedas</h2><p class="nota">Hoy no tenés lo que piden, pero quizás se lo conseguís.</p><ul class="otras">${no.map(otra).join('')}</ul>` : ''}
+    ${no.length ? `<h2 class="tit">${si.length ? 'Otras búsquedas' : 'Lo que buscan'}</h2><p class="nota">Hoy no tenés lo que piden, pero quizás se lo conseguís.</p><ul class="otras">${no.map(otra).join('')}</ul>` : ''}
     ${falta.length ? `<h2 class="tit">Lo que piden y nadie tiene</h2><p class="nota">Una pista para tu próxima compra.</p><ul class="hace">${falta.map((x) => `<li>${esc(x.t)}<small>${plural(x.n, 'persona', 'personas')}${x.tope ? `, hasta ${pesos(x.tope)}` : ''}</small></li>`).join('')}</ul>` : ''}`;
 }
 export const cuantosBuscan = () => quienBusca(misAutos()).filter((x) => !escrito(x.b)).length;
