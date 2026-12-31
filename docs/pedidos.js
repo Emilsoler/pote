@@ -29,7 +29,7 @@ formularios.opinar = (d, f) => { opinar(pedido(f.dataset.id), +d.n, d.texto.trim
 /** Qué conviene hacer después, según el pedido. */
 function sigue(p) {
   const l = [];
-  if (p.tipo === 'credito' && p.paso >= 2) l.push(fila(p.vid ? `cotizar-v-${p.vid}` : 'cotizar', redondo('seguros', 'lila'), 'Asegurarlo', 'Antes de retirarlo'), fila('transferencia', redondo('gestoria', 'noche'), 'Ponerlo a tu nombre', 'Qué papeles hacen falta'));
+  if (p.tipo === 'credito' && p.paso >= 2) l.push(fila(p.vid ? `cotizaciones-v-${p.vid}` : 'cotizaciones', redondo('seguros', 'lila'), 'Asegurarlo', 'Antes de retirarlo'), fila('transferencia', redondo('gestoria', 'noche'), 'Ponerlo a tu nombre', 'Qué papeles hacen falta'));
   if (p.tipo === 'visita' && !terminado(p)) l.push(fila(`revisar-${p.vid}`, redondo('tareas', 'violeta'), 'Qué mirar cuando vayas', 'La lista para llevar'));
   if (p.tipo === 'visita' && terminado(p) && p.vid) l.push(fila(`credito-${p.vid}`, redondo('cuotas', 'menta'), '¿Te gustó? Pedí el crédito', 'Si se financia'), fila('presupuesto-revision', redondo('mecanica', 'pino'), 'Que lo vea un mecánico', 'Antes de señarlo'));
   if (p.vid && p.vid === E.compra && p.tipo !== 'consulta') l.push(fila('compra', redondo('ruta', 'pino'), 'Volver a tu compra', 'Mirá qué paso sigue'));

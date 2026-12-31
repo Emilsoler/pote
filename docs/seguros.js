@@ -26,24 +26,30 @@ let deDonde = '';
 const vehiculo = (arg) => { const a = String(arg || ''), k = a.slice(0, 1), id = a.slice(2), x = k === 'v' ? auto(id) : k === 'm' ? miAuto(id) : null; return x ? { k, x } : null; };
 const nombres = () => { const l = COMPANIAS.map((c) => c.nombre); return l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0]; };
 ruta('cotizaciones', 'servicios', (arg) => { deDonde = arg || ''; const a = vehiculo(arg), v = a?.x || {}, gnc = /gnc/i.test(v.combustible || ''), cero = a?.k === 'v' && v.km === 0;
-  return `${cabeza({ t: 'Cotizaciones', p: 'Cargás tu auto una vez y ves las ofertas de las compañías, una al lado de la otra.', tono: 'violeta', volver: a?.k === 'v' && E.compra === v.id ? ['compra', 'Tu compra'] : vuelta })}<div class="ancho angosto apila"><form class="form" data-f="cotizaciones">
+  return `${cabeza({ t: 'Cotizaciones', p: 'Cargás tu auto una vez y ves las ofertas de las compañías, una al lado de la otra.', tono: 'violeta', volver: E.sombrero ? ['panel-cotizaciones', 'Tu panel'] : a?.k === 'v' && E.compra === v.id ? ['compra', 'Tu compra'] : vuelta })}<div class="ancho angosto apila"><form class="form" data-f="cotizaciones">
   <div class="dos-c">${campo('Marca', 'marca', { v: v.marca, req: 1, ph: 'Fiat' })}${campo('Modelo', 'modelo', { v: v.modelo, req: 1, ph: 'Cronos' })}</div>
   <div class="dos-c">${campo('Versión', 'version', { v: v.version, ph: 'Drive 1.3' })}${campo('Año', 'anio', { v: v.anio, req: 1, num: 1, tope: 4, ph: '2022' })}</div>
   ${opciones('¿Para qué lo usás?', 'uso', USOS, 'particular')}${campo('Código postal', 'cp', { v: E.cp || '2550', req: 1, num: 1, tope: 4, ayuda: 'Donde duerme el auto. Bell Ville es 2550.' })}
   ${opciones('Además', 'extra', [['gnc', 'Tiene GNC'], ['0km', 'Es 0 km']], [gnc && 'gnc', cero && '0km'].filter(Boolean), { varias: 1 })}
   <p class="nota">Para cotizar no hace falta tu nombre ni tu teléfono. Por ahora cotiza ${esc(nombres())}; pronto se suman más compañías.</p><button class="boton">Ver ofertas</button></form><div id="cot-res" aria-live="polite"></div></div>`; });
 const sigue = () => `#cotizar${deDonde ? `-${deDonde}` : ''}`;
+// Desde el panel (agencia o Mutual) no se pide a un productor: se le manda la cotización al cliente.
+const enPanel = () => !!E.sombrero;
+const linea = (c) => `<span><b>${esc(c.nombre)}</b><small>${esc(c.detalle)}${c.suma_asegurada ? ` Asegurado por ${pesos(c.suma_asegurada)}.` : ''}${c.franquicia ? ` Franquicia: ${pesos(c.franquicia)}.` : ''}</small></span><em><b>${pesos(c.premio_mensual)}</b><small>por mes</small></em>`;
 const deUna = (r) => r.error ? `<h2 class="tit">${esc(r.compania.nombre)}</h2><p class="nota">${esc(r.error)}</p>`
-  : `<h2 class="tit">${esc(r.aseguradora)}</h2><ul class="filas tarifa-l">${r.coberturas.map((c) => `<li><a href="${sigue()}" data-a="cot-sigue" data-k="${parecida(c.nombre)}"><span><b>${esc(c.nombre)}</b><small>${esc(c.detalle)}${c.suma_asegurada ? ` Asegurado por ${pesos(c.suma_asegurada)}.` : ''}${c.franquicia ? ` Franquicia: ${pesos(c.franquicia)}.` : ''}</small></span><em><b>${pesos(c.premio_mensual)}</b><small>por mes</small></em></a></li>`).join('')}</ul>`;
+  : `<h2 class="tit">${esc(r.aseguradora)}</h2><ul class="filas tarifa-l">${r.coberturas.map((c) => (enPanel() ? `<li><div class="llave">${linea(c)}</div></li>` : `<li><a href="${sigue()}" data-a="cot-sigue" data-k="${parecida(c.nombre)}">${linea(c)}</a></li>`)).join('')}</ul>`;
+/** El texto para el cliente: auto, y cada cobertura con su precio por mes. */
+const paraCliente = (p, l) => [`Cotización de seguro para tu ${p.marca} ${p.modelo} ${p.anio}${l.some((r) => r.modo === 'prueba') ? ' (PRECIOS DE PRUEBA)' : ''}:`, ...l.filter((r) => !r.error).flatMap((r) => [`\n${r.aseguradora}`, ...r.coberturas.map((c) => `• ${c.nombre}: ${pesos(c.premio_mensual)} por mes`)]), '\nTe la confirma el productor al contratar.'].join('\n');
+let ultimo = null;
 const ofertas = (l) => { const ok = l.filter((r) => !r.error), prueba = ok.find((r) => r.modo === 'prueba');
   if (!ok.length) return `<div class="vacio"><p>${esc(l[0]?.error || 'No pudimos cotizar ahora.')}</p><a class="boton" href="${sigue()}">Pedir a los productores</a></div>`;
   return `${prueba ? `<div class="prueba"><b>Precios de prueba</b><p>${esc(prueba.aviso || 'Son inventados: todavía no están conectadas las llaves de las compañías.')} No los uses para decidir.</p></div>` : ''}${l.map(deUna).join('')}
-  <p class="nota">Tocá una para pedírsela a un productor: él te confirma el precio y hace la póliza.</p>`; };
+  ${enPanel() ? `<a class="boton" target="_blank" rel="noopener" href="${enlaceWa('', paraCliente(ultimo, l))}">Mandárselo al cliente por WhatsApp</a>` : '<p class="nota">Tocá una para pedírsela a un productor: él te confirma el precio y hace la póliza.</p>'}`; };
 formularios.cotizaciones = async (d, f, boton) => {
   const p = armarPedido(d, vehiculo(deDonde)?.k === 'v' ? vehiculo(deDonde).x : null), mal = revisar(p), res = $('#cot-res');
   if (mal) return avisar(mal, true);
   E.cp = p.cp; guardar(); if (boton) boton.disabled = true; res.innerHTML = '<p class="nota">Pidiendo las ofertas…</p>';
-  const l = await cotizarTodas(p); if (boton) boton.disabled = false;
+  const l = await cotizarTodas(p); ultimo = p; if (boton) boton.disabled = false;
   res.innerHTML = ofertas(l);
   res.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
 };

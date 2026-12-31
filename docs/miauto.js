@@ -9,7 +9,7 @@ import { plural } from './util.js';
 import { regalos } from './comercio.js';
 
 herramienta('mi-auto', 'Mi auto', 'Vencimientos, services e historial', 'auto', 'pino', 'combustible nafta consumo gastos recordatorio vencimiento seguro itv patente carnet kilometros garage');
-const FECHAS = [['seguro', 'Seguro', 'seguros', 'lila', (a) => `cotizar-m-${a.id}`, 'Cotizar'], ['itv', 'Revisión técnica (ITV)', 'listo', 'pino', () => 'presupuesto-mecanica', 'Revisarlo antes'], ['patente', 'Patente', 'recibo', 'noche', () => 'tramite-patente', 'Consultar'], ['carnet', 'Carnet de conducir', 'sello', 'violeta']];
+const FECHAS = [['seguro', 'Seguro', 'seguros', 'lila', (a) => `cotizaciones-m-${a.id}`, 'Cotizar'], ['itv', 'Revisión técnica (ITV)', 'listo', 'pino', () => 'presupuesto-mecanica', 'Revisarlo antes'], ['patente', 'Patente', 'recibo', 'noche', () => 'tramite-patente', 'Consultar'], ['carnet', 'Carnet de conducir', 'sello', 'violeta']];
 const enCuanto = (n) => (n < 0 ? `Venció hace ${plural(-n, 'día', 'días')}` : n === 0 ? 'Vence hoy' : n === 1 ? 'Vence mañana' : n < 60 ? `Faltan ${n} días` : `Faltan ${Math.round(n / 30)} meses`);
 const color = (n) => (n < 0 ? 'roja' : n <= 30 ? 'amarilla' : 'calma');
 
