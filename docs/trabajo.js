@@ -23,7 +23,7 @@ acciones.salirse = () => { if (sesion() && conCuenta(E.sombrero)) return cerrarS
 /** Del mostrador a cómo lo ve el cliente, en el mismo pedido. */
 acciones['como-cliente'] = (b, { id }) => { E.sombrero = null; guardar(); nav.cabecera(); nav.ir(`pedido-${id}`); };
 
-// La puerta «¿Quién sos?» vive en quien.js.
+// La página de los negocios (entrar con su cuenta) vive en quien.js.
 
 // ── El panel ────────────────────────────────────────────────────────────────
 const solapas = (va) => { const l = soyPote() ? [['panel', 'Tablero'], ['panel-agencias', 'Agencias'], ['panel-comercios', 'Comercios y Mutual'], ['panel-alta', 'Dar de alta']] : esAgencia() ? [['panel', 'Pedidos'], ['panel-buscan', `Te buscan${cuantosBuscan() ? ` <i class="punto">${cuantosBuscan()}</i>` : ''}`], ['panel-autos', 'Mis autos'], ['panel-agenda', 'Agenda']] : yo() === 'mutual' ? [['panel', 'Pedidos'], ['panel-condiciones', 'Condiciones']] : esComercio(quien()) ? solapasComercio(quien()) : [['panel', 'Pedidos'], ['panel-agenda', 'Agenda']]; return `<nav class="solapas" aria-label="Panel">${l.map(([h, t]) => `<a href="#${h}"${h === va ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`; };
@@ -48,7 +48,7 @@ const VISTAS = {
   altas: () => `<form class="form angosto" data-f="alta">${opciones('Rubro', 'rubro', Object.entries(CATEGORIAS).map(([k, c]) => [k, c.nombre]), Object.keys(CATEGORIAS)[0])}${campo('Nombre', 'nombre', { req: 1 })}${campo('Dirección', 'direccion', { req: 1, ph: 'Bv. Colón 500' })}${campo('Horario', 'horario', { req: 1, v: 'Lun a vie 8:30–12:30 y 16–20 · Sáb 9–13', ayuda: 'Con este formato se arman solos los turnos' })}${campo('Qué ofrece, en una línea', 'descripcion', { largo: 2, req: 1 })}${campo('Etiquetas, separadas por comas', 'etiquetas', { ph: 'Frenos, Embrague' })}<button class="boton">Dar de alta</button></form>`,
 };
 Object.assign(VISTAS, VISTAS_COMERCIO, VISTAS_MAESTRO);
-ruta('panel', '', (k = '') => { if (yo() && conCuenta(yo()) && !habilitado(yo())) { E.sombrero = null; guardar(); return `<div class="ancho">${vacio('Entrá con tu cuenta para ver tu panel.', 'ingresar', 'Entrar')}</div>`; } if (!yo() || !quien()) return `<div class="ancho">${vacio('Primero elegí quién sos.', 'trabajar', 'Elegir')}</div>`; return VISTAS[k] ? marco(k === 'publicar' ? 'panel-autos' : k ? `panel-${k}` : 'panel', VISTAS[k]()) : falta(); });
+ruta('panel', '', (k = '') => { if (yo() && conCuenta(yo()) && !habilitado(yo())) { E.sombrero = null; guardar(); return `<div class="ancho">${vacio('Entrá con tu cuenta para ver tu panel.', 'ingresar', 'Entrar')}</div>`; } if (!yo() || !quien()) return `<div class="ancho">${vacio('Entrá con la cuenta de tu negocio para ver tu panel.', 'trabajar', 'Entrar')}</div>`; return VISTAS[k] ? marco(k === 'publicar' ? 'panel-autos' : k ? `panel-${k}` : 'panel', VISTAS[k]()) : falta(); });
 
 /** El tablero de POTE: qué rubro mueve más y cómo van las respuestas. */
 function tablero() {

@@ -22,3 +22,9 @@ button.franja.menta{margin-top:18px}
 .estado-n{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--suave);margin:6px 0 0}
 .estado-n .ic{width:16px;height:16px;color:var(--pino)}
 .cab-d a.entrar .punto{background:#F3F0E9;color:var(--violeta)}
+/* Paneles de ejemplo, debajo de entrar */
+.ejemplos{margin:26px 0 8px;border-top:1px solid var(--linea);padding-top:14px}
+.ejemplos summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;min-height:44px}
+.ejemplos summary .ic{width:20px;height:20px}
+.ejemplos h3{font:700 15px/1.3 Texto,sans-serif;margin:16px 0 6px;color:var(--suave)}
+.ejemplos .tipos button{font-weight:500}

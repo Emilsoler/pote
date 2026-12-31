@@ -6,7 +6,7 @@ import './servicios.js?v=4';
 import { urgentes, loQueViene } from './miauto.js';
 import { sinVer } from './pedidos.js';
 import './trabajo.js';
-import './quien.js?v=1';
+import './quien.js?v=2';
 import { conectar } from './enlace.js';
 import { misPedidos, terminado, pedidosDe, TIPOS, estadoDe } from './datos.js';
 import { financia } from './financiacion.js';
@@ -55,7 +55,7 @@ ruta('', '', () => { const bajas = D.vehiculos.filter((v) => v.antes && v.estado
     ${tira('Bajaron de precio', bajas.map((v) => chica(v, `<span class="bajo">${icono('bajo')} ${pesos(v.antes - v.precio)} menos</span>`)), `<button class="mas" data-a="ver-bajas">Ver ${icono('sigue')}</button>`)}
     ${tira('Los que miraste', vistos.map((v) => chica(v)))}
     <h2 class="tit">Recién publicados</h2><div class="lista">${D.vehiculos.slice(0, 3).map(tarjeta).join('')}</div><a class="boton linea todos-b" href="#autos">Ver los ${D.vehiculos.length} autos</a>
-    <footer class="pie"><a href="#trabajar">${icono('trabajo')} Entrá a tu panel: agencias, comercios, Mutual</a><a href="#viaje">${icono('ruta')} Salir a la ruta</a><p class="nota">${EN_LA_NUBE ? 'Versión de prueba: los autos, los precios y los comercios son inventados. Los autos se ven igual en todos los teléfonos. Lo que les pidas a las agencias, a la Mutual y a los comercios con cuenta les llega a su panel; con los comercios de prueba, queda en este teléfono.' : 'Versión de prueba: las agencias, los comercios, los autos y los precios son inventados. Lo que hagas se guarda solo en este teléfono.'}</p></footer></div></div>`; });
+    <footer class="pie"><a href="#trabajar">${icono('trabajo')} ¿Tenés una agencia o un comercio? Entrá a tu panel</a><a href="#viaje">${icono('ruta')} Salir a la ruta</a><p class="nota">${EN_LA_NUBE ? 'Versión de prueba: los autos, los precios y los comercios son inventados. Los autos se ven igual en todos los teléfonos. Lo que les pidas a las agencias, a la Mutual y a los comercios con cuenta les llega a su panel; con los comercios de prueba, queda en este teléfono.' : 'Versión de prueba: las agencias, los comercios, los autos y los precios son inventados. Lo que hagas se guarda solo en este teléfono.'}</p></footer></div></div>`; });
 
 // ── Cabecera y menú ─────────────────────────────────────────────────────────
 const MENU = [['', 'Inicio', 'casa'], ['autos', 'Autos', 'auto'], ['servicios', 'Servicios', 'mecanica'], ['mi-auto', 'Mi auto', 'llave'], ['pedidos', 'Pedidos', 'bandeja']];
@@ -65,13 +65,13 @@ nav.cabecera = () => {
   if (!menu.firstChild) menu.innerHTML = MENU.map(([x, t, i]) => `<a href="#${x}"><span>${icono(i)}<i class="punto" hidden></i></span>${t}</a>`).join('') + '<i class="aqui" aria-hidden="true"></i>';
   menu.classList.toggle('sin', k < 0); if (k >= 0) menu.style.setProperty('--k', k);
   MENU.forEach(([x], i) => { const a = menu.children[i], p = $('.punto', a); if (i === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); p.hidden = !n[x]; p.textContent = n[x] || ''; });
-  // El botón de la derecha es la puerta de cada uno: «Entrar» (¿Quién sos?) o «Mi panel» si ya eligió quién es.
-  $('#cab-d').innerHTML = `<a href="#guardados" aria-label="Guardados: ${E.favs.length}">${icono('corazon')}${E.favs.length ? `<i class="punto">${E.favs.length}</i>` : ''}</a><a class="entrar" href="#${s ? 'panel' : 'trabajar'}" aria-label="${s ? `Panel de ${esc(s.nombre)}` : '¿Quién sos? Entrá a tu panel'}">${icono(s ? 'trabajo' : 'personas')}${s ? 'Mi panel' : 'Entrar'}${sn ? `<i class="punto">${sn}</i>` : ''}</a>`;
+  // El botón de la derecha es para los negocios: «Mi negocio» lleva a entrar con su cuenta; adentro, «Mi panel».
+  $('#cab-d').innerHTML = `<a href="#guardados" aria-label="Guardados: ${E.favs.length}">${icono('corazon')}${E.favs.length ? `<i class="punto">${E.favs.length}</i>` : ''}</a><a class="entrar" href="#${s ? 'panel' : 'trabajar'}" aria-label="${s ? `Panel de ${esc(s.nombre)}` : 'Mi negocio: agencias, comercios y la Mutual entran a su panel'}">${icono('trabajo')}${s ? 'Mi panel' : 'Mi negocio'}${sn ? `<i class="punto">${sn}</i>` : ''}</a>`;
   const b = $('#sombrero'); b.hidden = !s || enPanel(); if (s) b.innerHTML = `Estás como <b>${esc(s.nombre)}</b> <a href="#panel">Ir al panel</a> <button data-a="salirse">Salir</button>`;
 };
-const enPanel = () => /^(panel|atender|trabajar|puntos|soy-)/.test(fondo || '');
+const enPanel = () => /^(panel|atender|trabajar|ingresar|puntos)/.test(fondo || '');
 // Lo que llega de otros teléfonos: se avisa en el menú y, si la persona está mirando esa pantalla, se redibuja.
-conectar({ avisar, cambio: () => { nav.cabecera(); const f = document.activeElement, escribe = f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.value; if (!escribe && !hoja.open && /^(pedido|pedidos|atender|panel|mi-pote|$)/.test(fondo || '')) nav.repintar(); } });
+conectar({ avisar, cambio: () => { nav.cabecera(); const f = document.activeElement, escribe = f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.value; if (!escribe && !hoja.open && /^(pedido|pedidos|atender|panel|$)/.test(fondo || '')) nav.repintar(); } });
 
 // ── Tránsito ────────────────────────────────────────────────────────────────
 const leer = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };

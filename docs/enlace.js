@@ -1,5 +1,5 @@
-// El enlace entre teléfonos: lo que pide el comprador le llega al panel del negocio, y lo que contesta el negocio
-// le llega al comprador. Como un buzón compartido: cada uno deja y retira cartas en la misma base (Supabase).
+// El enlace entre teléfonos: lo que pide la gente le llega al panel del negocio, y lo que contesta el negocio
+// le llega a quien lo pidió. Como un buzón compartido: cada uno deja y retira cartas en la misma base (Supabase).
 // Solo viajan los pedidos a negocios que tienen su cuenta en POTE (agencias, comercios y la Mutual de la base).
 // Los comercios de prueba siguen funcionando como antes: todo queda en este teléfono.
 import { E, MUTUAL, enlace, guardar, terminado } from './datos.js';
@@ -17,7 +17,7 @@ export const recibeEnNube = (id) => esUuid(aNube(id));
 export const miNegocio = () => deNube(negocioReal());
 const rid = (p) => p?.nube?.id || null;
 
-// ── El buzón del comprador (sin cuenta, con la llave de cada pedido) ────────
+// ── El buzón de la gente (sin cuenta, con la llave de cada pedido) ──────────
 async function buzon(accion, datos = {}) {
   const r = await fetch(`${NUBE.url}/functions/v1/pedidos`, { method: 'POST', headers: { apikey: NUBE.clave, 'content-type': 'application/json' }, body: JSON.stringify({ accion, ...datos }) });
   const j = await r.json().catch(() => ({}));
