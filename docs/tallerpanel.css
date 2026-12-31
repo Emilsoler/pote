@@ -1,0 +1,35 @@
+/* El panel del taller (tallerpanel.js). Aparte de estilos.css y comercio.css para no pisar otros cambios. */
+.cuenta-t{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--violeta);color:#fff;font:700 13px/1 Texto,sans-serif;margin-left:6px;vertical-align:middle}
+.caso-t{background:var(--claro);border:1px solid var(--linea);border-radius:16px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:12px}
+.caso-t>header{display:flex;gap:12px;align-items:center}
+.caso-t>header>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.caso-t>header b{font:700 17px/1.3 Texto,sans-serif}
+.caso-t>header small{color:var(--suave);font-size:14px}
+.estado-t{font-style:normal;font-size:13px;font-weight:600;color:var(--suave);white-space:nowrap}
+.cuando-t{display:flex;gap:8px;align-items:center;margin:0;font-size:16px;background:#E3EFE6;border-radius:12px;padding:10px 12px}
+.cuando-t .ic{flex:none;width:20px;height:20px;color:var(--pino)}
+.caso-t blockquote{margin:0;padding:2px 0 2px 12px;border-left:3px solid var(--linea);color:var(--tinta);line-height:1.45}
+.propuso-t{margin:0;font-size:15px;line-height:1.45;background:#FBEFD6;color:#5C3A10;border-radius:10px;padding:9px 11px}
+.botones-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.botones-t .boton{min-height:50px}
+.mas-t{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--violeta);font-size:15px}
+.mas-t .ic{width:16px;height:16px}
+.foto-t{max-width:220px;border-radius:12px}
+.responde-t{gap:10px}
+.dos-t{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:end}
+.espera-t{display:flex;gap:8px;align-items:center;color:var(--suave);font-size:15px;margin:10px 0}
+.espera-t .ic{flex:none;width:18px;height:18px}
+.aviso-t{display:flex;gap:12px;align-items:center;background:#FBE3D9;border:1px solid #F2C3AE;border-radius:16px;padding:14px 16px;margin:12px 0}
+.aviso-t>span{display:flex;flex-direction:column;gap:2px;flex:1}
+.aviso-t small{color:var(--suave)}
+.ofertas-t{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ofertas-t li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--linea)}
+.ofertas-t li>span{display:flex;flex-direction:column;gap:2px}
+.ofertas-t small{color:var(--suave);font-size:14px}
+.ofertas-t em{font-style:normal;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}
+.barato-t{color:var(--pino)!important;font-weight:700;font-size:12px!important}
+@media (max-width:560px){
+  .dos-t{grid-template-columns:1fr}
+  .botones-t{grid-template-columns:1fr}
+  .ofertas-t li{grid-template-columns:1fr auto}.ofertas-t li .boton{grid-column:1/-1}
+}

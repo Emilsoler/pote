@@ -6,6 +6,7 @@ import { CATEGORIAS, plural } from './util.js';
 import { SERVICIOS, editaPrecios, leePrecios } from './lavado.js';
 import { panelStock } from './repuestos.js';
 import { stockDe } from './stock.js';
+import { esTaller, bandejaTaller, vistaPedir, PLAN_TALLER } from './tallerpanel.js';
 
 if (!document.querySelector('link[data-comercio]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="comercio.css?v=6" data-comercio>');
 
@@ -18,7 +19,7 @@ const inventa = (n, k, min, max) => min + (dado(n.id + k) % (max - min + 1));
 const enDias = (d) => { const x = new Date(Date.now() + d * 864e5); if (x.getDay() === 0) x.setDate(x.getDate() + 1); return isoDia(x); };
 
 // ── Las solapas del panel según el rubro ───────────────────────────────────
-export const solapasComercio = (n) => [['panel', 'Hoy'], ...(n.categoria === 'repuestos' ? [['panel-entregas', 'Entregas'], ['panel-stock', 'Mi stock']] : [['panel-agenda', 'Agenda']]), ...(['repuestos', 'seguros'].includes(n.categoria) ? [] : [['panel-precios', 'Precios']]), ['panel-clientes', 'Clientes'], ['panel-plan', 'Mi plan']];
+export const solapasComercio = (n) => [['panel', 'Hoy'], ...(n.categoria === 'repuestos' ? [['panel-entregas', 'Entregas'], ['panel-stock', 'Mi stock']] : [['panel-agenda', 'Agenda'], ...(esTaller(n) ? [['panel-pedir', 'Repuestos']] : [])]), ...(['repuestos', 'seguros'].includes(n.categoria) ? [] : [['panel-precios', 'Precios']]), ['panel-clientes', 'Clientes'], ['panel-plan', 'Mi plan']];
 
 // ── Hoy: cómo le va y qué le conviene hacer ────────────────────────────────
 const BUSCADO = { repuestos: [['Pastillas de freno Fiat Cronos', 9], ['Batería 12 x 75', 7], ['Óptica delantera Peugeot 208', 5], ['Kit de distribución Gol Trend', 4]] };
@@ -72,7 +73,7 @@ const saludo = () => { const h = new Date().getHours(); return h < 13 ? 'Buen d�
 export function hoy(n) {
   const l = pedidosDe(n.id).filter((p) => !terminado(p)), d = hoyIso(), turnos = l.filter((p) => p.turno?.dia === d).length, sin = l.filter((p) => p.sinVer.includes(n.id)).length;
   const dice = sin ? `Tenés ${plural(sin, 'pedido sin contestar', 'pedidos sin contestar')}.` : turnos ? `Hoy tenés ${plural(turnos, 'turno', 'turnos')}.` : 'No hay nada urgente.';
-  return `<section class="hoy-c"><p class="saludo-c"><b>${saludo()}.</b> ${dice}</p>${comoTeLlegan(n)}${escalera(n)}${pedidosDe(n.id).length ? '' : `<div class="tarjeta-c suave"><h3>Todavía no te llegó ningún pedido</h3><p>Traé unos de ejemplo para ver cómo se contestan y se siguen.</p><button class="boton" data-a="comercio-ejemplo">Traer pedidos de ejemplo</button></div>`}<h2 class="tit">Pedidos</h2></section>`;
+  return `<section class="hoy-c"><p class="saludo-c"><b>${saludo()}.</b> ${dice}</p>${esTaller(n) ? bandejaTaller(n) : comoTeLlegan(n)}${escalera(n)}${pedidosDe(n.id).length ? '' : `<div class="tarjeta-c suave"><h3>Todavía no te llegó ningún pedido</h3><p>Traé unos de ejemplo para ver cómo se contestan y se siguen.</p><button class="boton" data-a="comercio-ejemplo">Traer pedidos de ejemplo</button></div>`}<h2 class="tit">${esTaller(n) ? 'Todos los pedidos' : 'Pedidos'}</h2></section>`;
 }
 const semana = (n) => `<dl class="semana-c"><div><dd>${inventa(n, 'v', 38, 140)}</dd><dt>entraron a tu página</dt></div><div><dd>${inventa(n, 'b', 90, 420)}</dd><dt>veces apareciste en una búsqueda</dt></div><div><dd>${inventa(n, 'w', 4, 19)}</dd><dt>tocaron tu WhatsApp</dt></div></dl>`;
 
@@ -96,6 +97,7 @@ function ejemplos(n) {
   return [
     { tipo: 'turno', titulo: t[0], cliente: cli('Raúl'), turno: { dia: enDias(0), hora: '11:00' }, datos: [['Auto', 'Ford Ka 2017']], texto: t[1] },
     { tipo: 'turno', titulo: `${t[0]} · regalo de bienvenida`, cliente: cli('Carla'), turno: { dia: enDias(2), hora: '09:30' }, datos: [['Auto', 'Volkswagen Gol Trend 2018'], ['Lo compró en', 'POTE, hace 3 días'], ['Regalo', reg]], texto: 'Me llegó el regalo cuando compré el auto.' },
+    ...(esTaller(n) ? [{ tipo: 'presupuesto', titulo: c === 'service' ? 'Service de los 60.000 km' : 'Patina el embrague', cliente: cli('Lucía'), datos: [['Auto', 'Peugeot 208 2019']], texto: c === 'service' ? '¿Cuánto sale con filtros y distribución?' : 'Patina cuando acelero en cuarta. ¿Cuánto sale más o menos?' }] : []),
   ];
 }
 acciones['comercio-ejemplo'] = () => { const n = yo(); if (!esComercio(n)) return; for (const x of ejemplos(n).reverse()) crearPedido({ ...x, para: [n.id], mio: false, ejemplo: true }); nav.repintar(); avisar('Listo. Tocá uno para contestarlo'); };
@@ -145,7 +147,7 @@ const PLANES = [
   { k: 'premium', t: 'Premium', p: 38000, l: ['Todo lo de Vidriera', 'Primero en tu rubro', 'Aparecés en los avisos de Mi auto', 'Resumen de visitas y búsquedas cada semana', 'Te ayudamos a cargar tus precios o tu stock'] },
 ];
 const vistaPlan = (n) => { const va = PLANES.some((x) => x.k === E.fichas[n.id]?.plan) ? E.fichas[n.id].plan : 'arranque';
-  return `<p class="intro-c">Empezás con Arranque: sin cargo y sin cargar nada. Cuando quieras estar más presente, subís un escalón. Como socio fundador, los primeros 3 meses no pagás nada.</p><div class="planes-c">${PLANES.map((x, i) => `<article class="plan-c${x.k === va ? ' va' : ''}${x.k === 'premium' ? ' fuerte' : ''}"><small class="escalon-c">Escalón ${i + 1}</small><h3>${x.t}</h3><p class="precio-c">${x.p ? `<b>${pesos(x.p)}</b><small> por mes</small>` : '<b>Sin cargo</b>'}</p><ul>${x.l.map((t) => `<li>${icono('si')} ${t}</li>`).join('')}</ul>${x.k === va ? '<p class="elegido-c">Es el que tenés</p>' : `<button class="boton linea" data-a="plan-c" data-k="${x.k}">Pasar a ${x.t}</button>`}</article>`).join('')}</div><p class="nota">Precios de ejemplo, todavía no definidos. En la prueba no se cobra nada.</p><h2 class="tit">Así se ve el resumen del Premium <small class="inv">números de ejemplo</small></h2>${semana(n)}`; };
+  return `<p class="intro-c">Empezás con Arranque: sin cargo y sin cargar nada. Cuando quieras estar más presente, subís un escalón. Como socio fundador, los primeros 3 meses no pagás nada.</p><div class="planes-c">${PLANES.map((x, i) => `<article class="plan-c${x.k === va ? ' va' : ''}${x.k === 'premium' ? ' fuerte' : ''}"><small class="escalon-c">Escalón ${i + 1}</small><h3>${x.t}</h3><p class="precio-c">${x.p ? `<b>${pesos(x.p)}</b><small> por mes</small>` : '<b>Sin cargo</b>'}</p><ul>${(esTaller(n) ? PLAN_TALLER[x.k] : x.l).map((t) => `<li>${icono('si')} ${t}</li>`).join('')}</ul>${x.k === va ? '<p class="elegido-c">Es el que tenés</p>' : `<button class="boton linea" data-a="plan-c" data-k="${x.k}">Pasar a ${x.t}</button>`}</article>`).join('')}</div><p class="nota">Precios de ejemplo, todavía no definidos. En la prueba no se cobra nada.</p><h2 class="tit">Así se ve el resumen del Premium <small class="inv">números de ejemplo</small></h2>${semana(n)}`; };
 acciones['plan-c'] = (b, { k }) => { const n = yo(); if (!esComercio(n)) return; E.fichas[n.id] = { ...E.fichas[n.id], plan: k }; guardar(); nav.repintar(); avisar('Elegido. En la prueba no se cobra nada'); };
 
 /** Las vistas nuevas del panel, para sumar a las del mostrador. */
@@ -155,4 +157,5 @@ export const VISTAS_COMERCIO = {
   entregas: () => { const n = yo(); return n?.categoria === 'repuestos' ? vistaEntregas(n) : vacio('Esta parte es para casas de repuestos.', 'panel', 'Volver'); },
   stock: () => { const n = yo(); return n?.categoria === 'repuestos' ? vistaStock(n) : vacio('Esta parte es para casas de repuestos.', 'panel', 'Volver'); },
   plan: () => { const n = yo(); return esComercio(n) ? vistaPlan(n) : vacio('Esta parte es para comercios.', 'panel', 'Volver'); },
+  pedir: () => { const n = yo(); return esTaller(n) ? vistaPedir(n) : vacio('Esta parte es para talleres.', 'panel', 'Volver'); },
 };
