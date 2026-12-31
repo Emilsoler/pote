@@ -407,10 +407,5 @@ img.logo{display:block;background:none}
 /* 30/12 (Emi): el borde de los campos para escribir, más marcado para que se vea dónde se escribe, también al sol. */
 .busca input,.campo input,.campo select,.campo textarea,.escribe input,.p-busca{border-color:#968D80}
 .p-busca:focus-within{border-color:var(--violeta)}
-/* Seguros: logos de las aseguradoras, siempre enteros */
-.aseguradoras .tit{padding-block:22px 10px}.aseguradoras ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.aseguradoras li{flex:0 0 calc(50% - 4px);height:76px;background:#fff;border:1px solid var(--linea);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:12px 14px;box-sizing:border-box;overflow:hidden}
-.aseguradoras li.oscuro{background:#06213c;border-color:#06213c}.aseguradoras li.en{background:#002b6d;border-color:#002b6d}
-.aseguradoras img{display:block;background:none;max-width:100%;max-height:44px;width:auto;height:auto;object-fit:contain}.aseguradoras li.alto img{max-height:54px}.aseguradoras li.en img{max-height:30px}
-@media(min-width:560px){.aseguradoras li{flex-basis:calc(25% - 6px);height:88px}.aseguradoras img{max-height:50px}.aseguradoras li.alto img{max-height:62px}}
-@media(min-width:1000px){.aseguradoras ul{flex-wrap:nowrap}.aseguradoras li{flex:1 1 0}}
+/* Seguros: logos de las aseguradoras en recuadros inclinados, como las agencias de la portada */
+.aseguradoras .tit{padding-block:22px 10px}
