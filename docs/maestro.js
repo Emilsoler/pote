@@ -5,7 +5,7 @@ import { $, ruta, acciones, formularios, cambios, nav, avisar, abrirHoja, hoja, 
 import { MUTUAL } from './datos.js';
 import { CATEGORIAS } from './util.js';
 import { miNegocio, recibeEnNube, olvidarMostrador } from './enlace.js';
-import { entrar, elegirClave, salir, maestro, sesion, perfil, negocioReal, soyAdmin, debeCambiarClave } from './cuenta.js';
+import { entrar, elegirClave, salir, maestro, sesion, perfil, negocioReal, soyAdmin, debeCambiarClave, base_ } from './cuenta.js';
 
 // Si en este teléfono había quedado elegida una agencia «de prueba» sin su cuenta, se suelta.
 // Lo mismo con un comercio o la Mutual que ya tienen su cuenta en la base.
@@ -62,19 +62,74 @@ async function cargarComercios() {
   try { NEGS = (await maestro('negocios')).negocios.filter((n) => n.tipo !== 'agencia'); l.innerHTML = NEGS.length ? `<ul class="m-ags">${NEGS.map(filaNegocio).join('')}</ul>` : vacio('Todavía no hay comercios con cuenta.'); }
   catch (e) { l.innerHTML = vacio(esc(e.message)); }
 }
+// ── Filtros de agencias y lo que le falta a cada una ────────────────────────
+let FILTRO = 'todas';
+const varios = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
+const nombres = (l) => esc(l.slice(0, 3).map((a) => a.nombre).join(', ') + (l.length > 3 ? ` y ${l.length - 3} más` : ''));
+/** Lo que le falta a una agencia para estar completa, en palabras simples. */
+const faltas = (a) => [!a.cuentas.length && 'su ingreso', a.cuentas.some((c) => c.pendiente) && 'que elija su contraseña', a.activo && !a.autos && 'autos a la vista', !a.logo_url && 'el logo'].filter(Boolean);
+const FILTROS = {
+  todas: ['Todas', () => true], revisar: ['Para revisar', (a) => faltas(a).length > 0], ocultas: ['Ocultas', (a) => !a.activo],
+  'sin-ingreso': ['Sin ingreso', (a) => !a.cuentas.length], pendiente: ['Sin elegir contraseña', (a) => a.cuentas.some((c) => c.pendiente)],
+  'sin-autos': ['Sin autos a la vista', (a) => a.activo && !a.autos], 'sin-logo': ['Sin logo', (a) => !a.logo_url],
+};
+const filaConFaltas = (a) => { const f = faltas(a); return filaAgencia(a).replace('</div>', `</div>${f.length ? `<p class="m-falta">${icono('alto')} Le falta: ${f.join(', ')}.</p>` : `<p class="m-ok">${icono('si')} Completa</p>`}`); };
+function pintarAgencias() {
+  const l = $('#m-lista'); if (!l) return; l.dataset.de = 'agencias';
+  if (!AGS.length) { l.innerHTML = vacio('Todavía no hay agencias.', 'panel-alta', 'Dar de alta la primera'); return; }
+  const [, cumple] = FILTROS[FILTRO] || FILTROS.todas, ver = AGS.filter(cumple);
+  const chips = ['todas', 'revisar', 'ocultas', ...(['todas', 'revisar', 'ocultas'].includes(FILTRO) ? [] : [FILTRO])];
+  l.innerHTML = `<div class="tipos envuelve m-filtros" role="group" aria-label="Mostrar">${chips.map((k) => `<button data-a="m-filtro" data-filtro="${k}" aria-pressed="${k === FILTRO}">${FILTROS[k][0]} · ${AGS.filter(FILTROS[k][1]).length}</button>`).join('')}</div>${ver.length ? `<ul class="m-ags">${ver.map(filaConFaltas).join('')}</ul>` : vacio('No hay agencias con ese filtro.')}`;
+}
 async function cargarAgencias() {
   const l = $('#m-lista'); if (!l) return;
-  try { AGS = (await maestro('agencias')).agencias; l.innerHTML = AGS.length ? `<ul class="m-ags">${AGS.map(filaAgencia).join('')}</ul>` : vacio('Todavía no hay agencias.', 'panel-alta', 'Dar de alta la primera'); }
+  try { AGS = (await maestro('agencias')).agencias; pintarAgencias(); }
   catch (e) { l.innerHTML = vacio(esc(e.message)); }
 }
+acciones['m-filtro'] = (b, { filtro }) => { FILTRO = filtro; pintarAgencias(); };
+/** Desde «Hoy»: ir a las agencias que tienen ese pendiente. */
+acciones['m-ver'] = (b, { filtro }) => { FILTRO = filtro; nav.ir('panel-agencias'); };
+
+// ── Hoy: lo que hay que hacer y cómo está cada panel ─────────────────────────
+const tarea = (filtro, t, l) => `<button class="franja lila-c m-tarea" data-a="m-ver" data-filtro="${filtro}">${icono('alto')}<span><b>${t}</b><small>${nombres(l)}</small></span>${icono('sigue')}</button>`;
+const ESTADOS_P = { si: 'Anda de verdad', parte: 'En parte', no: 'Todavía de prueba' };
+const panelC = (t, que, estado, linea, h, b) => `<li class="m-panel"><div><b>${t}</b><small>${que}</small></div><span class="m-estado ${estado}">${ESTADOS_P[estado]}</span><p>${linea}</p>${h ? `<a class="chip" href="#${h}">${b} ${icono('sigue')}</a>` : ''}</li>`;
+async function cargarHoy() {
+  const l = $('#m-hoy'); if (!l) return;
+  const nada = () => null;
+  const [ags, negs, peds, cots, cond] = await Promise.all([
+    maestro('agencias').then((r) => r.agencias).catch((e) => { l.innerHTML = vacio(esc(e.message)); return null; }),
+    maestro('negocios').then((r) => r.negocios.filter((n) => n.tipo !== 'agencia')).catch(nada), base_('pedidos?select=paso,cancelado').catch(nada), base_('cotizaciones_seguro?select=id').catch(nada),
+    base_('condiciones_financiacion?select=habilitada&id=eq.1').catch(nada),
+  ]);
+  if (!ags || !$('#m-hoy')) return;
+  AGS = ags; const coms = (negs || []).filter((n) => n.tipo !== 'mutual'), mutual = (negs || []).find((n) => n.tipo === 'mutual');
+  const vistas = ags.filter((a) => a.activo), autos = vistas.reduce((s, a) => s + a.autos, 0), sinContestar = (peds || []).filter((p) => p.paso === 0 && !p.cancelado).length;
+  const pend = [['sin-ingreso', ags.filter(FILTROS['sin-ingreso'][1]), (n) => `${varios(n, 'agencia', 'agencias')} sin ingreso`], ['pendiente', ags.filter(FILTROS.pendiente[1]), (n) => `${varios(n, 'agencia todavía no eligió', 'agencias todavía no eligieron')} su contraseña`], ['sin-autos', ags.filter(FILTROS['sin-autos'][1]), (n) => `${varios(n, 'agencia a la vista sin autos', 'agencias a la vista sin autos')}`], ['sin-logo', ags.filter(FILTROS['sin-logo'][1]), (n) => `${varios(n, 'agencia sin logo', 'agencias sin logo')}`]].filter(([, x]) => x.length);
+  const conIngreso = ags.filter((a) => a.cuentas.some((c) => !c.pendiente)).length, comsCon = coms.filter((c) => c.cuentas?.length).length, fin = cond?.[0]?.habilitada;
+  l.innerHTML = `<dl class="kpis"><div><dd>${vistas.length}</dd><dt>agencias a la vista</dt></div><div><dd>${autos}</dd><dt>autos a la vista</dt></div><div><dd>${coms.length}</dd><dt>comercios cargados</dt></div><div><dd>${sinContestar}</dd><dt>pedidos sin contestar</dt></div></dl>
+    <h2 class="tit">Para hacer</h2>${pend.length ? `<div class="m-tareas">${pend.map(([k, x, t]) => tarea(k, t(x.length), x)).join('')}</div>` : `<p class="m-ok">${icono('si')} Nada pendiente con las agencias.</p>`}
+    <h2 class="tit">Cómo está cada panel</h2><ul class="m-paneles">
+    ${panelC('Agencias', 'Publican sus autos', 'si', `${varios(vistas.length, 'a la vista', 'a la vista')} · ${varios(conIngreso, 'ya entró', 'ya entraron')} con su contraseña`, 'panel-agencias', 'Ver')}
+    ${panelC('Comercios', 'Talleres, lavaderos, repuestos, gomerías, gestorías', coms.length ? 'parte' : 'no', negs ? `${varios(coms.length, 'cargado', 'cargados')} de verdad · ${varios(comsCon, 'con ingreso', 'con ingreso')}. Los demás que se ven en la app son de ejemplo.` : 'No se pudo leer.', 'panel-comercios', 'Ver')}
+    ${panelC('La Mutual', 'Financiación de los autos', mutual?.cuentas?.length ? 'si' : 'parte', `Condiciones del cotizador cargadas · ${fin === undefined ? 'no se pudo leer' : fin ? 'tomando pedidos' : 'pausada'} · ${mutual?.cuentas?.length ? 'ya tiene su ingreso' : 'le falta su ingreso para ver los pedidos'}.`, 'panel-comercios', 'Ver')}
+    ${panelC('Seguros', 'Botón «Cotizaciones»', cots?.length ? 'parte' : 'no', cots ? `${varios(cots.length, 'cotización pedida', 'cotizaciones pedidas')}. Por ahora, solo Sancor.` : 'No se pudo leer.')}
+    ${panelC('La gente', 'Mira autos y hace pedidos', peds?.length ? 'si' : 'parte', peds ? `${varios(peds.length, 'pedido guardado', 'pedidos guardados')} en la nube.` : 'No se pudo leer.')}
+    </ul>`;
+}
+/** Las solapas del panel máster: Hoy, Agencias, Comercios y Mutual, Dar de alta. */
+export const solapasMaestro = [['panel', 'Hoy'], ['panel-agencias', 'Agencias'], ['panel-comercios', 'Comercios y Mutual'], ['panel-alta', 'Dar de alta']];
+/** Al dar de alta, primero se elige si es una agencia o un comercio. */
+const elige = (va) => `<div class="m-elige" role="group" aria-label="Qué vas a dar de alta">${[['alta', 'auto', 'Una agencia', 'Vende autos'], ['alta-comercio', 'trabajo', 'Un comercio', 'Taller, lavadero, repuestos…']].map(([k, ic, t, p]) => `<a href="#panel-${k}" aria-pressed="${va === k}">${icono(ic)}<b>${t}</b><small>${p}</small></a>`).join('')}</div>`;
 const datosForm = (a = {}) => `${campo('Nombre', 'nombre', { v: a.nombre, req: 1, tope: 120 })}<label class="subir alta">${icono('camara')} <span><b id="m-logo-t">${a.logo_url ? 'Cambiar el logo' : 'Subir el logo'}</b><small>PNG con fondo transparente queda mejor. JPG también sirve.</small></span><input type="file" id="f-logo" accept="image/png,image/jpeg,image/webp" data-c="m-logo"></label><div id="m-logo-v" class="m-logo-v">${a.logo_url ? `<img src="${esc(a.logo_url)}" alt="Logo actual">` : ''}</div>${campo('Dirección', 'direccion', { v: a.direccion, ph: 'Bv. Colón 500' })}${campo('Horario', 'horario', { v: a.horario || 'Lun a vie 8:30–12:30 y 16–20 · Sáb 9–13', ayuda: 'Con este formato se arman solos los turnos' })}${campo('WhatsApp', 'whatsapp', { v: a.whatsapp, tipo: 'tel', ph: '3537 555000' })}${campo('Qué ofrece, en una línea', 'descripcion', { v: a.descripcion, largo: 2 })}${campo('Abrió en el año', 'desde', { v: a.desde || '', num: 1, tope: 4 })}`;
 const datosDe = (d) => ({ nombre: d.nombre, direccion: d.direccion, horario: d.horario, whatsapp: d.whatsapp, descripcion: d.descripcion, desde: d.desde || null });
 
 export const VISTAS_MAESTRO = {
+  hoy: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); setTimeout(cargarHoy, 0); return `<div id="m-hoy"><p class="nota">Cargando…</p></div>`; },
   agencias: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); setTimeout(cargarAgencias, 0); return `<p class="nota">Las agencias de verdad: cada una entra con su mail y carga sus autos, y todos los teléfonos ven lo mismo.</p><div id="m-lista"><p class="nota">Cargando…</p></div>`; },
   comercios: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); setTimeout(cargarComercios, 0); return `<p class="nota">Los comercios y la Mutual con cuenta: reciben los pedidos en su panel desde cualquier teléfono.</p><div id="m-lista"><p class="nota">Cargando…</p></div><a class="boton linea" href="#panel-alta-comercio">${icono('mas')} Dar de alta un comercio</a><a class="enlace" href="#panel-negocios">Ver los comercios de prueba</a>`; },
-  'alta-comercio': () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); LOGO = null; return `<form class="form angosto" data-f="m-alta" data-tipo="comercio"><h2 class="tit">El comercio</h2>${opciones('Rubro', 'rubro', RUBROS_ALTA, 'mecanica')}${datosForm()}<label class="uno"><input type="checkbox" name="activo" id="f-activo" checked><span>Que ya se vea en la app</span></label><h2 class="tit">Su ingreso</h2>${campo('Mail del comercio', 'email', { tipo: 'email', tope: 200, ayuda: 'Con este mail entra a su panel. Si lo dejás vacío, se lo das después.' })}<button class="boton">Dar de alta</button></form>`; },
-  alta: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); LOGO = null; return `<form class="form angosto" data-f="m-alta"><h2 class="tit">La agencia</h2>${datosForm()}<label class="uno"><input type="checkbox" name="activo" id="f-activo" checked><span>Que ya se vea en la app</span></label><h2 class="tit">Su ingreso</h2>${campo('Mail de la agencia', 'email', { tipo: 'email', tope: 200, ayuda: 'Con este mail entra a su panel. Si lo dejás vacío, se lo das después.' })}<button class="boton">Dar de alta</button></form>`; },
+  'alta-comercio': () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); LOGO = null; return `${elige('alta-comercio')}<form class="form angosto" data-f="m-alta" data-tipo="comercio"><h2 class="tit">El comercio</h2>${opciones('Rubro', 'rubro', RUBROS_ALTA, 'mecanica')}${datosForm()}<label class="uno"><input type="checkbox" name="activo" id="f-activo" checked><span>Que ya se vea en la app</span></label><h2 class="tit">Su ingreso</h2>${campo('Mail del comercio', 'email', { tipo: 'email', tope: 200, ayuda: 'Con este mail entra a su panel. Si lo dejás vacío, se lo das después.' })}<button class="boton">Dar de alta</button></form>`; },
+  alta: () => { if (!soyAdmin()) return vacio('Esto es solo para el administrador.'); LOGO = null; return `${elige('alta')}<form class="form angosto" data-f="m-alta"><h2 class="tit">La agencia</h2>${datosForm()}<label class="uno"><input type="checkbox" name="activo" id="f-activo" checked><span>Que ya se vea en la app</span></label><h2 class="tit">Su ingreso</h2>${campo('Mail de la agencia', 'email', { tipo: 'email', tope: 200, ayuda: 'Con este mail entra a su panel. Si lo dejás vacío, se lo das después.' })}<button class="boton">Dar de alta</button></form>`; },
 };
 
 cambios['m-logo'] = async (e) => {
