@@ -424,3 +424,11 @@ img.logo{display:block;background:none}
 @media(min-width:760px){.estandartes{--s:56px;height:400px}.estandarte{flex:0 0 25%}.estandarte img.logo{max-width:calc(100cqw - var(--s) * 1.6 - 10px)}.e-nombre{font-size:24cqh}}
 /* 31/12: cuatro números en el panel van de a dos en el teléfono (no tres y uno suelto). */
 @media(max-width:759px){.kpis:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}}
+/* Panel de la agencia: «Para hacer hoy», la etiqueta de la Mutual en cada auto y la solapa «Créditos» */
+.solapas.cinco{gap:2px}.solapas.cinco>*{font-size:13px;padding:6px 2px}
+.al-dia{display:flex;align-items:center;gap:10px;background:#DAEEDD;color:#173A27;border-radius:14px;padding:14px 16px;font-weight:600;margin-top:6px}
+.stock .st-nom{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none}.stock .st-nom .ic{width:16px;height:16px;opacity:.5}
+.stock small.fin{display:inline-flex;align-items:center;gap:5px;color:var(--suave)}.stock small.fin.si{color:#1E6B3A;font-weight:600}.stock small.fin .ic{width:15px;height:15px}
+.creditos{display:grid;gap:14px;margin-top:10px}.credito{border:1px solid var(--linea);border-radius:16px;padding:14px;display:grid;gap:12px}
+.cr-auto{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.cr-auto>span:nth-child(2){flex:1;display:grid;gap:3px;line-height:1.3}.cr-auto small{color:var(--suave)}
+.cr-estado{font-size:14px;color:var(--suave)}.cr-estado b{color:var(--tinta)}.credito .boton{justify-self:start}
