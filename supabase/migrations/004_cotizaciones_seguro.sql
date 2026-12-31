@@ -1,4 +1,4 @@
--- POTE · 003 · Cotizaciones de seguro pedidas desde la app (por ahora, Sancor)
+-- POTE · 004 · Cotizaciones de seguro pedidas desde la app (por ahora, Sancor)
 -- Cada vez que alguien cotiza, la función «sancor-cotizar» anota qué auto, qué pidió y qué precios salieron.
 -- No se guarda nombre, DNI ni teléfono: solo el auto, el uso, el código postal y una huella del lugar
 -- desde donde se pidió (sirve para frenar a quien cotiza sin parar; no es la dirección).

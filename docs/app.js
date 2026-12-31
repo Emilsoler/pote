@@ -2,7 +2,7 @@
 import { $, $$, rutas, ruta, acciones, formularios, cambios, nav, calma, hoja, conPuntos, falta, av, logoGrande, foto, uso, cora, fila, filas, redondo, esc, pesos, grilla, precioDe, icono, E, D, agDe, negocio, nombreMio } from './base.js';
 import './finanzas.js';
 import './autos.js';
-import './servicios.js';
+import './servicios.js?v=4';
 import { urgentes, loQueViene } from './miauto.js';
 import { sinVer } from './pedidos.js';
 import './trabajo.js';
@@ -13,6 +13,7 @@ import './busco.js';
 import { pasosCompra } from './elegir.js';
 import { soltarVencidos, auto, EN_LA_NUBE } from './datos.js';
 import { his, armar, abrir, apagar, estadoH } from './historia.js';
+import { lados } from './campo.js?v=3';
 
 document.documentElement.classList.toggle('viva', !quieto.matches);
 const pag = $('#pagina'), alto = {}; // alto: dónde había quedado cada pantalla
@@ -22,7 +23,7 @@ let actual = null, fondo = null, tocada = null, bloque = null, dentro = false, v
 /** Los cortes en diagonal: el logo de cada agencia, enorme, recortado por las líneas, con su nombre al pie. En el teléfono van de a cuatro por fila; en la computadora, hasta ocho. */
 const pc = matchMedia('(min-width:760px)');
 function tajos() {
-  const l = D.agencias.filter((a) => a.autos.length), filas = Math.ceil(l.length / 4), porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
+  const l = D.agencias.filter((a) => a.autos.length), filas = 1, porFila = Math.ceil(l.length / filas), corte = (a) => `<a class="tajo ${a.tono}" href="#agencia-${a.slug}" data-ag="${a.id}">${logoGrande(a)}<b class="t-pie">${esc(a.nombre)}</b></a>`;
   return `<div class="cortes${filas > 1 ? ' varias' : l.length > 5 ? ' finos' : ''}">${Array.from({ length: filas }, (_, f) => `<div class="tajos">${l.slice(f * porFila, (f + 1) * porFila).map(corte).join('')}</div>`).join('')}</div>`;
 }
 pc.addEventListener('change', () => { if (fondo === '') nav.repintar(); });
@@ -46,7 +47,7 @@ const tarjeta = (v) => { const a = agDe(v); return `<article class="auto"><a cla
 const chica = (v, extra = '') => `<a class="t-auto" href="#auto-${v.id}"><span class="foto" data-foto="${v.id}">${foto(v)}</span><b>${esc(v.marca)} ${esc(v.modelo)}</b><span class="p">${precioDe(v)}</span>${extra || `<small>${uso(v)}</small>`}</a>`;
 const tira = (t, l, der = '') => (l.length ? `<div class="t-v"><h2 class="tit">${t}</h2>${der}</div><div class="tira autos-t">${l.join('')}</div>` : '');
 ruta('', '', () => { const bajas = D.vehiculos.filter((v) => v.antes && v.estado === 'disponible').sort((a, b) => (b.antes - b.precio) / b.antes - (a.antes - a.precio) / a.antes), vistos = E.vistos.map(auto).filter((v) => v && D.vehiculos.includes(v)).slice(0, 8);
-  return `<div class="ancho portada"><h1 class="pregunta">¿Qué necesitás hoy?</h1><label class="p-busca">${icono('lupa')}<input id="p-q" type="search" data-c="busca-p" placeholder="SUV hasta 30 millones, frenos…" aria-label="Buscá autos, servicios o comercios" autocomplete="off" enterkeyhint="search"></label><div id="p-res" aria-live="polite"></div><div id="p-resto"><section class="comprar"><a class="c-tit" href="#autos"><h2>Comprar un auto</h2><span>Ver todos ${icono('sigue')}</span></a>${tajos()}<a class="c-busco" href="#busco">${icono('chispa')}<span><b>¿No está el que querés?</b><small>Decí qué buscás y las agencias te escriben</small></span>${icono('sigue')}</a></section>
+  return `<div class="ancho portada">${lados('autos')}<h1 class="pregunta">¿Qué necesitás hoy?</h1><label class="p-busca">${icono('lupa')}<input id="p-q" type="search" data-c="busca-p" placeholder="SUV hasta 30 millones, frenos…" aria-label="Buscá autos, servicios o comercios" autocomplete="off" enterkeyhint="search"></label><div id="p-res" aria-live="polite"></div><div id="p-resto"><section class="comprar"><a class="c-tit" href="#autos"><h2>Comprar un auto</h2><span>Ver todos ${icono('sigue')}</span></a>${tajos()}<a class="c-busco" href="#busco">${icono('chispa')}<span><b>¿No está el que querés?</b><small>Decí qué buscás y las agencias te escriben</small></span>${icono('sigue')}</a></section>
     ${puertas(COMPRA, ' dos')}${loTuyo()}<h2 class="tit">Para el auto que tenés</h2>${puertas(TENES, ' sueltas')}
     <h2 class="tit">¿No sabés qué auto comprar?</h2><a class="p-guia" href="#guia"><span><b>Cinco preguntas y te decimos cuáles mirar</b><i>Empezar ${icono('sigue')}</i></span><span class="p-fotos" aria-hidden="true">${['suv', 'hatchback', 'pickup'].map((r) => D.vehiculos.find((v) => v.rubro === r)).filter(Boolean).map((v) => `<span>${foto(v)}</span>`).join('')}</span></a>
     ${tira('Bajaron de precio', bajas.map((v) => chica(v, `<span class="bajo">${icono('bajo')} ${pesos(v.antes - v.precio)} menos</span>`)), `<button class="mas" data-a="ver-bajas">Ver ${icono('sigue')}</button>`)}
@@ -124,13 +125,54 @@ const arranca = (d) => { navegar(); if (d?.ruta === leer()) for (const [i, x] of
 hot?.snapshot?.(() => ({ ruta: leer(), campos: campos() }));
 if (hot?.ready) hot.ready(arranca); else arranca(hot?.data);
 
+// Colores del logo: el tono más fuerte que tenga (rojo, azul, verde…) y si el dibujo es claro u oscuro.
+// Logo claro → fondo oscuro con ese tono; logo oscuro → fondo claro con ese tono. Siempre con una franja tipo carrera.
+// Emi: a algunas agencias de colores parecidos se les da vuelta la paleta (predomina el color del logo y las franjas van oscuras)
+const INVERTIDAS = new Set(['albuixech', 'rovira']);
+function paleta(d, claro, invertir) {
+  const cubos = Array.from({ length: 24 }, () => ({ n: 0, h: 0, s: 0 }));
+  for (let k = 0; k < d.length; k += 4) {
+    if (d[k + 3] < 120) continue; const r = d[k] / 255, g = d[k + 1] / 255, b = d[k + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn, l = (mx + mn) / 2;
+    const sat = c === 0 ? 0 : c / (1 - Math.abs(2 * l - 1)); if (sat < 0.35 || l < 0.12 || l > 0.92) continue;
+    let h = c === 0 ? 0 : mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; h = (h * 60 + 360) % 360;
+    const q = cubos[Math.floor(h / 15)]; q.n++; q.h += h; q.s += sat;
+  }
+  const m = cubos.reduce((a, q) => (q.n > a.n ? q : a)), hay = m.n > 6, h = hay ? Math.round(m.h / m.n) : 250, s = hay ? Math.min(85, Math.round((m.s / m.n) * 100)) : 8;
+  const franja = `linear-gradient(162deg,transparent 58%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .55) 58% 63%,transparent 63% 66%,hsl(${h} ${s}% ${claro ? 45 : 50}% / .3) 66% 68%,transparent 68%)`;
+  const grupo = claro ? 'o' + (hay ? Math.round(h / 60) % 6 : 'g') : 'c';
+  if (claro && invertir && hay) {
+    const oscura = `linear-gradient(162deg,transparent 58%,hsl(${h} 30% 7% / .7) 58% 63%,transparent 63% 66%,hsl(${h} 30% 7% / .45) 66% 68%,transparent 68%)`;
+    return { grupo: 'i' + Math.round(h / 60) % 6, fondo: `${oscura},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${s}% 47%),hsl(${h} ${Math.round(s * 0.9)}% 31%) 80%)`, texto: '#fff' };
+  }
+  return claro
+    ? { grupo, fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.75)}% 26%),hsl(${h} ${Math.round(s * 0.5)}% 9%) 75%)`, texto: '#fff' }
+    : { grupo, fondo: `${franja},radial-gradient(130% 75% at 35% 25%,hsl(${h} ${Math.round(s * 0.9)}% 95%),hsl(${h} ${Math.round(s * 0.7)}% 80%) 80%)`, texto: '#1d1530' };
+}
+
+// Cuando ya se conocen los colores de todos los recuadros, los reordena para que no queden juntos dos del mismo color
+function mezclar(fila) {
+  if (!fila || fila.dataset.mezclada) return; const l = [...fila.children]; if (l.some((t) => !t.dataset.grupo)) return; fila.dataset.mezclada = 1;
+  const g = {}; for (const t of l) (g[t.dataset.grupo] ||= []).push(t);
+  const orden = []; let ult = '';
+  while (orden.length < l.length) { const k = Object.keys(g).filter((x) => g[x].length).sort((a, b) => (a === ult) - (b === ult) || g[b].length - g[a].length)[0]; orden.push(g[k].shift()); ult = k; }
+  if (orden.every((t, i) => t === l[i])) return; fila.append(...orden);
+}
+
 // Placa del logo en el panel: si el logo es claro (letras blancas), la placa va oscura.
 document.addEventListener('load', (e) => {
   const i = e.target; if (!(i instanceof HTMLImageElement) || !i.hasAttribute('data-tono-logo')) return;
   try {
-    const c = document.createElement('canvas'), w = (c.width = 60), h = (c.height = Math.max(8, Math.round(60 * i.naturalHeight / i.naturalWidth || 30))), x = c.getContext('2d');
+    const c = document.createElement('canvas'), w = (c.width = 120), h = (c.height = Math.max(12, Math.round(120 * i.naturalHeight / i.naturalWidth || 30))), x = c.getContext('2d');
     x.drawImage(i, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let s = 0, n = 0;
-    for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 3; n++; }
-    const claro = n > 0 && s / n > 150; i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
+    let bl = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += (d[k] + d[k + 1] + d[k + 2]) / 3; n++; if (Math.min(d[k], d[k + 1], d[k + 2]) > 200) bl++; }
+    const claro = n > 0 && (s / n > 150 || bl / n >= 0.25); // logo claro (o con mucho blanco): va sobre fondo oscuro i.classList.toggle('claro', claro); i.closest('.placa')?.classList.toggle('oscura', claro);
+    { // Logos alargados: se giran en 3D hacia adentro del recuadro (como un cartel que se aleja), así entran enteros
+      const r = i.naturalWidth / i.naturalHeight, g = 0; // Emi: todos los logos derechos, como MEYER y VITTURA (sin giro 3D)
+      i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.style.setProperty('--tan', Math.tan(g * Math.PI / 180).toFixed(2)); i.classList.toggle('girado', g > 0); i.classList.remove('ancho'); } // Emi: todos como MEYER y VITTURA, aunque se corten
+    const t = i.closest('.tajo,.estandarte'); if (t) { const p = paleta(d, claro, INVERTIDAS.has((t.getAttribute('href') || '').replace('#agencia-', ''))); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); t.dataset.grupo = p.grupo; mezclar(t.parentElement); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
+
+// Solo para revisar el diseño: ?depurar muestra las medidas de los logos de la portada
+if (location.search.includes('depurar')) setTimeout(() => { const p = document.createElement('pre'); p.style.cssText = 'position:fixed;inset:auto 0 0 0;z-index:99;background:#000;color:#0f0;font:11px monospace;max-height:40vh;overflow:auto;padding:6px'; p.textContent = [...document.querySelectorAll('.tajo img.logo')].map((i) => { const c = getComputedStyle(i), t = i.closest('.tajo').getBoundingClientRect(), r = i.getBoundingClientRect(); return `${i.closest('.tajo').dataset.ag?.slice(0, 6)} tajo ${t.width | 0}x${t.height | 0} img ${c.width} x ${c.height} giro ${i.style.getPropertyValue('--giro')} visto ${r.width | 0}x${r.height | 0} tf ${c.transform.slice(0, 60)}`; }).join('\n'); document.body.append(p); }, 3500);
+
