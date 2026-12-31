@@ -11,7 +11,7 @@
   capa.setAttribute('aria-hidden', 'true');
   capa.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#e3e6e9;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease;cursor:pointer';
   var v = document.createElement('video');
-  v.src = 'intro/intro.mp4?v=2';
+  v.src = 'intro/intro.mp4?v=3';
   v.poster = 'intro/intro-primer-cuadro.jpg?v=2';
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
   v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
