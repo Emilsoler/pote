@@ -169,7 +169,7 @@ document.addEventListener('load', (e) => {
     { // Logos alargados: se giran en 3D hacia adentro del recuadro (como un cartel que se aleja), así entran enteros
       const r = i.naturalWidth / i.naturalHeight, g = 0; // Emi: todos los logos derechos, como MEYER y VITTURA (sin giro 3D)
       i.style.setProperty('--giro', g + 'deg'); i.style.setProperty('--estira', (1 / Math.cos(g * Math.PI / 180)).toFixed(2)); i.style.setProperty('--tan', Math.tan(g * Math.PI / 180).toFixed(2)); i.classList.toggle('girado', g > 0); i.classList.remove('ancho'); } // Emi: todos como MEYER y VITTURA, aunque se corten
-    const t = i.closest('.tajo'); if (t) { const p = paleta(d, claro, INVERTIDAS.has((t.getAttribute('href') || '').replace('#agencia-', ''))); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); t.dataset.grupo = p.grupo; mezclar(t.parentElement); }
+    const t = i.closest('.tajo,.sello'); if (t) { const p = paleta(d, claro, INVERTIDAS.has((t.getAttribute('href') || '').replace('#agencia-', ''))); t.style.setProperty('--fondo-logo', p.fondo); t.style.setProperty('--texto-logo', p.texto); t.classList.add('paleta'); t.dataset.grupo = p.grupo; mezclar(t.parentElement); }
   } catch { /* si no se puede leer, queda la placa clara */ }
 }, true);
 

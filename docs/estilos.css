@@ -407,5 +407,12 @@ img.logo{display:block;background:none}
 /* 30/12 (Emi): el borde de los campos para escribir, más marcado para que se vea dónde se escribe, también al sol. */
 .busca input,.campo input,.campo select,.campo textarea,.escribe input,.p-busca{border-color:#968D80}
 .p-busca:focus-within{border-color:var(--violeta)}
-/* Seguros: logos de las aseguradoras en recuadros inclinados, como las agencias de la portada */
+/* Seguros: logos de las aseguradoras en recuadros oblicuos acostados, con el logo grande y los colores del propio logo */
 .aseguradoras .tit{padding-block:22px 10px}
+.sellos{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding-inline:12px}
+.sello{height:100px;transform:skewX(-14deg);background:#fff;background:var(--fondo-logo,#fff);box-shadow:0 6px 16px rgb(34 24 51/.12);transition:transform .35s var(--resorte),box-shadow .35s;overflow:hidden}
+.sello>span{display:flex;align-items:center;justify-content:center;height:100%;transform:skewX(14deg);padding:0 14px}
+.sello img.logo{display:block;width:auto;height:auto;max-width:88%;max-height:58%;object-fit:contain;background:none;filter:drop-shadow(0 2px 6px rgb(0 0 0/.18));transition:transform .35s var(--resorte)}
+.sello:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 5px);justify-self:center}
+.sello:hover{transform:skewX(-14deg) translateY(-3px);box-shadow:0 10px 22px rgb(34 24 51/.2)}.sello:hover img.logo{transform:scale(1.06)}
+@media(min-width:760px){.sellos{grid-template-columns:repeat(8,1fr);gap:12px 16px;padding-inline:20px}.sello,.sello:last-child:nth-child(odd){grid-column:span 2;width:auto;height:130px}.sello:nth-child(5){grid-column:2/4}}

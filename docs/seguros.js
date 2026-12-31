@@ -7,8 +7,8 @@ import { enlaceWa } from './util.js';
 const vuelta = ['servicio-seguros', 'Seguros'];
 // ── Aseguradoras (logos arriba de la página de seguros) ─────────────────────
 const ASEG = [['sancor.png', 'SanCor'], ['sancristobal.png', 'San Cristóbal'], ['lasegunda.svg', 'La Segunda'], ['elnorte.png', 'El Norte'], ['fedpat.png', 'Federación Patronal'], ['lacaja.png', 'La Caja'], ['cooperacion.png', 'Cooperación']];
-/** Igual que las agencias en la portada: recuadros altos e inclinados, con el logo entero y el nombre al pie. Los colores salen del logo (app.js, data-tono-logo). */
-export const aseguradoras = () => `<section class="aseguradoras" aria-labelledby="t-aseg"><h2 class="tit" id="t-aseg">Aseguradoras</h2><div class="cortes finos"><div class="tajos">${ASEG.map(([f, n]) => `<div class="tajo"><img class="logo imagen" src="logos-seguros/${f}?v=1" alt="" data-tono-logo><b class="t-pie">${n}</b></div>`).join('')}</div></div></section>`;
+/** Recuadros oblicuos acostados (como las agencias, pero anchos), con el logo grande. Los colores salen del logo (app.js, data-tono-logo). */
+export const aseguradoras = () => `<section class="aseguradoras" aria-labelledby="t-aseg"><h2 class="tit" id="t-aseg">Aseguradoras</h2><div class="sellos">${ASEG.map(([f, n]) => `<div class="sello"><span><img class="logo imagen" src="logos-seguros/${f}?v=1" alt="${n}" data-tono-logo></span></div>`).join('')}</div></section>`;
 export const H = [herramienta('choque', 'Tuve un choque', 'Qué hacer ahora, paso a paso', 'sirena', 'violeta', 'accidente siniestro denuncia chocaron emergencia'), herramienta('cotizar', 'Cotizá una vez, te responden todos', 'Comparás los precios acá', 'recibo', 'lila', 'seguro poliza precio cotizacion'), herramienta('coberturas', '¿Qué cobertura me conviene?', 'Cuatro preguntas y te decimos', 'escudo', 'menta', 'terceros completo todo riesgo responsabilidad civil franquicia granizo')];
 
 // ── Cotizar ─────────────────────────────────────────────────────────────────
