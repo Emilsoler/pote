@@ -2,7 +2,7 @@
 import { $, $$, ruta, acciones, cambios, HERRAMIENTAS, cabeza, utiles, fila, filas, redondo, av, opiniones, grilla, estado, llegar, foto, uso, falta, vacio, esc, pesos, plano, icono, D, nombreDe, precioDe } from './base.js';
 import { GRUPOS, deRubro } from './datos.js';
 import { CATEGORIAS, plural } from './util.js';
-import { H as SEG, aseguradoras } from './seguros.js';
+import { H as SEG, aseguradoras } from './seguros.js?v=2';
 import { H as TAL } from './taller.js';
 import { H as GOM } from './gomeria.js';
 import { H as LAV, preciosDe } from './lavado.js';
